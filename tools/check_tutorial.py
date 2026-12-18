@@ -28,6 +28,7 @@ SCHEMA = "icmage_monopile.schema.json"
 BOOKS = ["DM2.xlsx"]
 NOTEBOOKS = ["01_build_analysis.ipynb", "02_extract_results.ipynb", "03_visualise_results.ipynb"]
 RESULTS = ["checks.json", "points.csv", "response.csv"]
+LICENCES = ("LICENSE", "LICENSE-DOCUMENTATION")
 
 
 def require(condition, explanation):
@@ -50,6 +51,23 @@ def check_text(text, name):
             f"Private or obsolete reference in {name}")
     require(not re.search(r"(?:gh[pousr]_[a-zA-Z0-9]{30,}|github_pat_\w+)", text),
             f"Possible credential in {name}")
+
+
+def check_licences():
+    """Catch blank, swapped or incomplete terms before publishing the example."""
+    for name in LICENCES:
+        path = ROOT / name
+        require(not path.is_symlink() and path.is_file(), f"Expected a regular file for {name}")
+        check_text(read(path), name)
+    bsd = read(ROOT / "LICENSE")
+    notice = re.search(r"^Copyright \(c\) \d{4}.*?, Imperial College London$", bsd, re.MULTILINE)
+    require(bsd.startswith("BSD 3-Clause License") and notice and "3. Neither" in bsd
+            and bsd.rstrip().endswith("SUCH DAMAGE."),
+            "Check the BSD-3-Clause notice and terms in LICENSE")
+    cc = read(ROOT / "LICENSE-DOCUMENTATION")
+    require("Creative Commons Attribution 4.0 International Public License" in cc
+            and "Section 8 -- Interpretation." in cc,
+            "Check the CC BY 4.0 terms in LICENSE-DOCUMENTATION")
 
 
 def check_inputs(info):
@@ -133,9 +151,13 @@ class Page(HTMLParser):
 def check_site(directory, prefix):
     """Check navigation, images and heading links under Pages or in an extracted guide."""
     pages = {file.relative_to(directory).as_posix(): Page(read(file)) for file in directory.rglob("*.html")}
-    require({"index.html", "getting-started.html"} <= pages.keys() and len(pages) >= 6,
+    require({"index.html", "getting-started.html", "licences.html"} <= pages.keys() and len(pages) >= 7,
             "Build the complete Jekyll site before packaging")
     for page, contents in pages.items():
+        for name in LICENCES:
+            target = (f"{PUBLIC}/blob/main/{name}" if prefix else
+                      posixpath.relpath(name, posixpath.dirname("guide/" + page)))
+            require(target in contents.links, f"Missing {name} link in {page}")
         for link in contents.links:
             uri = urlsplit(link)
             if uri.scheme == "https":
@@ -177,24 +199,30 @@ def portable_html(page, contents):
     for kind in ("blob", "tree"):
         local = local.replace(f"{PUBLIC}/{kind}/main/tutorials/Dunkirk%20DM2",
                               posixpath.relpath(".", posixpath.dirname("guide/" + page)))
+    for name in LICENCES:
+        relative = posixpath.relpath(name, posixpath.dirname("guide/" + page))
+        local = local.replace(f'"{PUBLIC}/blob/main/{name}"', f'"{relative}"')
     return local
 
 
 def build_archive(info, inputs):
-    """Only the guide, compatibility record and reviewed example belong in the ZIP."""
+    """Package the reviewed guide, example, compatibility record and licence texts."""
     output = ROOT / "dist"
     output.mkdir(exist_ok=True)
     archive = output / ASSET
     with TemporaryDirectory() as tmp:
         folder = Path(tmp) / KIT.name
         folder.mkdir()
-        (folder / "compatibility.yml").write_bytes((ROOT / "compatibility.yml").read_bytes())
+        for name in ("compatibility.yml", *LICENCES):
+            (folder / name).write_bytes((ROOT / name).read_bytes())
         for item in inputs:
             src = KIT / item
             dest = folder / item
             dest.parent.mkdir(parents=True, exist_ok=True)
             if item == "README.md":
                 text = re.sub(r"\.\./\.\./docs/([^)]+)\.md", r"guide/\1.html", read(src))
+                for name in LICENCES:
+                    text = text.replace(f"](../../{name})", f"]({name})")
                 dest.write_text(text, encoding="utf-8", newline="\n")
             else:
                 dest.write_bytes(src.read_bytes())
@@ -216,6 +244,9 @@ def build_archive(info, inputs):
                     bundle.write(path, path.relative_to(folder.parent).as_posix())
     with ZipFile(archive) as bundle:
         require(bundle.testzip() is None, "Damaged archive")
+        for name in LICENCES:
+            require(bundle.read(f"{KIT.name}/{name}") == (ROOT / name).read_bytes(),
+                    f"Archive differs from {name}")
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     (output / (ASSET + ".sha256")).write_text(f"{digest}  {ASSET}\n", encoding="ascii", newline="\n")
     print(f"Checked {info['tutorial_tag']} against {info['library_tag']}. Created {ASSET} and checksum.")
@@ -253,6 +284,7 @@ def main():
     }
     actual_site = {p.relative_to(SITE) for p in SITE.rglob("*") if p.is_file()}
     require(expected_site == actual_site, f"Unexpected site files: {actual_site ^ expected_site}")
+    check_licences()
     inputs = check_kit(info)
     check_site(SITE, PREFIX)
     build_archive(info, inputs)

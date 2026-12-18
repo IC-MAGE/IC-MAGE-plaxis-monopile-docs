@@ -29,7 +29,7 @@ runs:
         tag=$(python -c 'import yaml; print(yaml.safe_load(open("compatibility.yml"))["tutorial_tag"])')
         [[ "$tag" =~ ^tutorial-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
         if git rev-parse --verify --quiet "refs/tags/$tag^{commit}" > /dev/null &&
-           git diff --quiet "refs/tags/$tag^{commit}" HEAD -- 'tutorials/Dunkirk DM2' compatibility.yml &&
+           git diff --quiet "refs/tags/$tag^{commit}" HEAD -- 'tutorials/Dunkirk DM2' compatibility.yml LICENSE LICENSE-DOCUMENTATION docs/licences.md &&
            gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets,isDraft > "$RUNNER_TEMP/dm2-release.json" &&
            jq -e '(.isDraft == false) and ([.assets[].name] | contains(["Dunkirk-DM2.zip", "Dunkirk-DM2.zip.sha256"]))' "$RUNNER_TEMP/dm2-release.json" > /dev/null; then
           mkdir -p docs/_data

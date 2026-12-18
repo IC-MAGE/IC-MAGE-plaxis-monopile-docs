@@ -21,6 +21,13 @@ Extract `Dunkirk-DM2.zip` and open `guide/index.html`. The guide loads MathJax f
 
 Before the first release, use **Code → Download ZIP** and open `tutorials/Dunkirk DM2` in the extracted copy.
 
+## Licences
+
+- [BSD-3-Clause](LICENSE) covers the notebooks, code examples and supporting code.
+- [CC BY 4.0](LICENSE-DOCUMENTATION) covers the tutorial text, original figures, DM2 workbook and example results.
+
+See [licences and attribution](docs/licences.md) for the scope and a suggested credit. The licences exclude the private library, its generated schema, model DLLs and third-party material.
+
 ## Maintaining the tutorials
 
 Review the [publishing instructions](PUBLISHING.md) for branch checks, Pages deployment and versioned downloads. The tutorial and library have separate release tags.

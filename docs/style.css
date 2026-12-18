@@ -7,6 +7,7 @@ nav a:first-child { font-weight:700; margin-right:auto }
 .skip { position:absolute; left:-100vw }
 .skip:focus { left:0; background:white }
 main { max-width:62rem; padding:1.5rem 5% 4rem; box-sizing:content-box; margin:auto }
+footer { display:flex; flex-wrap:wrap; gap:.5rem 1.2rem; padding:1.2rem max(5%,calc((100% - 62rem)/2)); border-top:1px solid #d8e3f4; font-size:.9rem }
 h1,h2,h3 { line-height:1.22; text-wrap:balance; color:#002147 }
 h1 { font-size:clamp(2rem,5vw,3rem); letter-spacing:-.03em }
 h2 { margin:2.2em 0 .6em; border-top:2px solid #d8e3f4; padding-top:1em }

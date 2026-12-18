@@ -6,7 +6,7 @@ Use the public documentation repository for editorial changes. Keep the private 
 
 1. Enable Actions in the repository and select **Settings → Pages → Build and deployment → Source → GitHub Actions**. The project path in `docs/_config.yml` assumes `IC-MAGE/IC-MAGE-plaxis-monopile-docs`. See [GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 2. Restrict deployments in **Settings → Environments → github-pages** to `main`. Limit who may create or change `tutorial-v*` tags to maintainers. Use GitHub-hosted runners.
-3. Review the first public change locally before pushing. Check data and image permissions, workbook metadata, schema links, screenshots and outputs. Public pull request branches are visible to everyone.
+3. Review the first public change locally before pushing. Check data and image permissions, workbook metadata, schema links, screenshots and outputs. Confirm the copyright holder and years in [LICENSE](LICENSE). Check the [licence scope](docs/licences.md) against collaborator and funder terms. Public pull request branches are visible to everyone.
 
 ## Revise a guide
 
@@ -22,14 +22,14 @@ jekyll build --source docs --destination _site
 python tools/check_tutorial.py
 ```
 
-Open the generated `dist/Dunkirk-DM2.zip` and inspect `Dunkirk DM2/guide/index.html`. The archive also contains the workbook, schema, clean notebooks, reference export and compatibility record. MathJax loads from a CDN.
+Open the generated `dist/Dunkirk-DM2.zip` and inspect `Dunkirk DM2/guide/index.html`. The archive also contains the workbook, schema, clean notebooks, reference export, compatibility record and both licence files. Open the footer links in the extracted guide to check the local copies. MathJax loads from a CDN.
 
 ## Release a versioned download
 
 1. Test changed inputs or notebooks with the specified private library on an authorised machine. Keep PLAXIS verification records private. If the intended export changes, review the reference checks in `tools/check_tutorial.py`.
-2. Choose a new `tutorial-vX.Y.Z` value in [compatibility.yml](compatibility.yml) when changing the downloaded example. Record the tested library tag, workbook layout, input format, PLAXIS version and soil model. For the first release use `tutorial-v0.1.0`. The tutorial version need not equal the library version.
+2. Choose a new `tutorial-vX.Y.Z` value in [compatibility.yml](compatibility.yml) when changing the downloaded example or its licensing terms. Record the tested library tag, workbook layout, input format, PLAXIS version and soil model. For the first release use `tutorial-v0.1.0`. The tutorial version need not equal the library version.
 3. Merge the reviewed change into `main`. In [GitHub Desktop → History](https://docs.github.com/en/desktop/managing-commits/managing-tags-in-github-desktop), create the matching tag on that commit and push the tag. Never reuse a released tag.
-4. **Release DM2 tutorial** checks tag ancestry, matches the compatibility record and rebuilds from the tagged revision. The release job verifies the checksum and publishes the ZIP and SHA-256 file. The Pages workflow then rebuilds the current `main` and offers the matching release when both assets exist and the tagged example directory and compatibility record still match `main`. Until then, its download link opens the example directory.
+4. **Release DM2 tutorial** checks tag ancestry, matches the compatibility record and rebuilds from the tagged revision. The release job verifies the checksum and publishes the ZIP and SHA-256 file. The Pages workflow then rebuilds the current `main` and offers the matching release when both assets exist and the example directory, compatibility record, licences and attribution page still match `main`. Until then, its download link opens the example directory.
 5. Open the site signed out. Verify the download, extract it into an empty directory and follow the included guide. In PowerShell, compare `Get-FileHash .\Dunkirk-DM2.zip -Algorithm SHA256` with the downloaded checksum. Check the notebook paths with an invited account.
 
 If a release fails, inspect the failed job before retrying. Keep earlier releases intact. For an already published error, correct the files and create a new version.

@@ -15,3 +15,7 @@
 | [Reference export](03%20Results/DM2/) | Keep `response.csv`, `points.csv` and `checks.json` together. |
 
 The reference export identifies the completed project as **009 Dunkirk DM2**. A build from `DM2.xlsx` takes the name **DM2**. The download includes the curve-point results. The native PLAXIS project and model DLL are excluded.
+
+## Reuse
+
+The notebooks use [BSD-3-Clause](../../LICENSE). The guide text, original figures, DM2 workbook and example results use [CC BY 4.0](../../LICENSE-DOCUMENTATION). See [licences and attribution](../../docs/licences.md) for exclusions and a suggested credit.
