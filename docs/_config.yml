@@ -1,0 +1,14 @@
+url: "https://ic-mage.github.io"
+baseurl: "/IC-MAGE-plaxis-monopile-docs"
+title: IC-MAGE monopile
+# Use only our layout and stylesheet in local and hosted builds.
+theme: null
+markdown: kramdown
+kramdown:
+  input: GFM
+  math_engine: mathjax
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: false

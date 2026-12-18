@@ -1,2 +1,9 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+LICENSE* text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.ipynb text eol=lf
+*.xlsx binary
+*.png binary
+*.csv -text

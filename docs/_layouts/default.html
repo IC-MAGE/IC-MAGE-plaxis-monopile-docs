@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ page.title | escape }} · {{ site.title | escape }}</title>
+  <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+  {% if page.math %}<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>{% endif %}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <nav aria-label="Tutorials">
+    <a href="{{ '/' | relative_url }}">IC-MAGE monopile</a>
+    <a href="{{ '/getting-started.html' | relative_url }}">Get started</a>
+    <a href="{{ '/tutorials/01-excel-input.html' | relative_url }}">1 · Excel</a>
+    <a href="{{ '/tutorials/02-build-analysis.html' | relative_url }}">2 · Build</a>
+    <a href="{{ '/tutorials/03-extract-results.html' | relative_url }}">3 · Extract</a>
+    <a href="{{ '/tutorials/04-visualise-results.html' | relative_url }}">4 · Plot</a>
+    {% if site.data.release %}
+    <a class="download" href="{{ site.data.release.url | escape }}">DM2 ZIP · {{ site.data.release.tag | escape }}</a>
+    {% else %}
+    <a class="download" href="https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/tree/main/tutorials/Dunkirk%20DM2">DM2 files</a>
+    {% endif %}
+  </nav>
+  <main id="main">{{ content }}</main>
+  <footer>
+    <span>© 2026 Imperial College London</span>
+    <a href="https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/LICENSE">Code and notebooks · BSD-3-Clause</a>
+    <a href="https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/LICENSE-DOCUMENTATION">Tutorials and data · CC BY 4.0</a>
+    <a href="{{ '/licences.html' | relative_url }}">Scope and attribution</a>
+  </footer>
+</body>
+</html>

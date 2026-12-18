@@ -1,0 +1,6 @@
+tutorial_tag: tutorial-v0.1.0
+library_tag: v0.8.0
+workbook_layout: 12
+json_format: "1.4"
+plaxis: "3D 2025.1"
+soil_model: IC-MAGE-M02-HCA v2.0
