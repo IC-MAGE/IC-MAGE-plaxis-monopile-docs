@@ -23,7 +23,7 @@ Each cyclic load package starts at a different **average load**. PLAXIS computes
 
 > **Drainage conditions.** DM2 assumes fully drained sand. The analysis builder supports fully drained or fully undrained conditions only. It does not support hydromechanically coupled analyses, partial drainage or consolidation.
 
-The [Dunkirk paper](https://doi.org/10.1680/jgeot.24.01404) describes the calibration and presents the field comparison in Figure 13. The supplied calculation uses 11,100 cycles in package 4. The paper reports 11,110 and includes intermediate updates of the strain path. Here the model records the strain path once per package.
+The [Dunkirk paper](https://doi.org/10.1680/jgeot.24.01404) describes the calibration. Figure 13 shows the finite-element model. Figure 16 compares the calculated response with the field measurements. The supplied calculation uses 11,100 cycles in package 4. The paper reports 11,110 and includes intermediate updates of the strain path. Here the model records the strain path once per package.
 
 ### Prepare the workbook
 
