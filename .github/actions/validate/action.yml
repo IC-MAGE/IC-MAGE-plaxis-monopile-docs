@@ -1,0 +1,58 @@
+name: Build the guide and check the DM2 archive
+description: Validate only the public files, without executing the notebooks
+inputs:
+  release-tag:
+    description: Exact tag required for a release
+    required: false
+    default: ""
+  show-download:
+    description: Look up the released version when rendering the live site
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.12"
+    - name: Install documentation checks
+      shell: bash
+      run: python -m pip install -r tools/requirements.txt
+
+    - name: Prefer the versioned ZIP once it is public
+      if: inputs.show-download == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        tag=$(python -c 'import yaml; print(yaml.safe_load(open("compatibility.yml"))["tutorial_tag"])')
+        [[ "$tag" =~ ^tutorial-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+        if git rev-parse --verify --quiet "refs/tags/$tag^{commit}" > /dev/null &&
+           git diff --quiet "refs/tags/$tag^{commit}" HEAD -- 'tutorials/Dunkirk DM2' compatibility.yml &&
+           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets,isDraft > "$RUNNER_TEMP/dm2-release.json" &&
+           jq -e '(.isDraft == false) and ([.assets[].name] | contains(["Dunkirk-DM2.zip", "Dunkirk-DM2.zip.sha256"]))' "$RUNNER_TEMP/dm2-release.json" > /dev/null; then
+          mkdir -p docs/_data
+          jq -n --arg tag "$tag" --arg url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/Dunkirk-DM2.zip" \
+            '{tag: $tag, url: $url}' > docs/_data/release.json
+        else
+          echo "A matching release is unavailable. Using the public example directory."
+        fi
+
+    - name: Build GitHub Pages
+      uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+      with:
+        source: ./docs
+        destination: ./_site
+        verbose: false
+
+    - name: Validate the pages and test the proposed download
+      shell: bash
+      env:
+        RELEASE_TAG: ${{ inputs.release-tag }}
+      run: |
+        if [[ -n "$RELEASE_TAG" ]]; then
+          python tools/check_tutorial.py --tag "$RELEASE_TAG"
+        else
+          python tools/check_tutorial.py
+        fi
