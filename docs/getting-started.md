@@ -10,12 +10,14 @@ title: Getting started on Windows
 
 You can inspect the [completed workbook](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/tree/main/tutorials/Dunkirk%20DM2/01%20Inputs) and [results](tutorials/04-visualise-results.md) in the guides. Running the notebooks requires access to the private IC-MAGE library. Accept the invitation with the GitHub account you will use on this computer.
 
-Extract `Dunkirk-DM2.zip` from [tutorial releases](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/releases). Each release includes the guide in `guide/index.html` and the tested software versions in `compatibility.yml`. Before the first release, use **Code → Download ZIP** in the [documentation repository](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs). Open `tutorials/Dunkirk DM2` in the extracted copy.
+Extract `Dunkirk-DM2.zip` from [tutorial releases](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/releases). Each release includes the guide in `guide/index.html` and the tested software versions in `compatibility.yml`.
 
 - **Plot the supplied results.** Complete steps 1 and 2. Go to step 4 and run Notebook 03 in **Dunkirk DM2**. This requires no PLAXIS project.
 - **Set up a new analysis.** Complete steps 1–4. Use a separate working folder so you can compare your results with the supplied calculation.
 
-## 1. Install the tools once
+<a id="1-install-the-tools-once"></a>
+
+## 1. Install Anaconda and Git
 
 Install [Anaconda Distribution](https://www.anaconda.com/download) and [Git for Windows](https://git-scm.com/install/windows) if needed. Keep Git Credential Manager enabled for access to the library.
 

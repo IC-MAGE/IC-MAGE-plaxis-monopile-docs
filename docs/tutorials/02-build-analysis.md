@@ -4,17 +4,17 @@ title: 2 · Build and inspect the analysis
 ---
 # 2 · Build and inspect the PLAXIS analysis
 
-[All tutorials](../index.md) · [Previous · Specify the workbook](01-excel-input.md) · [Notebook 01](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/01_build_analysis.ipynb)
+[Notebook 01](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/01_build_analysis.ipynb)
 
 Use Notebook 01 to check the completed workbook and build the DM2 analysis. The checks run without PLAXIS. The build requires a licensed PLAXIS 3D Input session and the IC-MAGE-M02-HCA v2.0 model.
 
 The [Windows setup guide](../getting-started.md) covers the private library and PLAXIS scripting components. The reference calculation used PLAXIS 3D 2025.1.
 
-> The DM2 calculation assumes fully drained sand. The builder supports fully drained or fully undrained conditions only. Partial drainage, consolidation and hydromechanically coupled analyses are unsupported.
+The DM2 analysis assumes fully drained sand.
 
 ## 1. Read the workbook
 
-Save and close `01 Inputs/DM2.xlsx`. In your working folder open [01_build_analysis.ipynb](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/01_build_analysis.ipynb) in JupyterLab. Run **Read the workbook** with **Shift+Enter**.
+Save and close `01 Inputs/DM2.xlsx`. Open Notebook 01 in JupyterLab. Run **Read the workbook** with **Shift+Enter**.
 
 ```python
 from pathlib import Path
@@ -74,7 +74,7 @@ Close PLAXIS first. Set `background = True` in **Build and save**. The builder o
 
 ## 4. Find the saved analysis
 
-Keep `DM2.p3d` with its companion directory `DM2.p3dat`. The analysis builder saves the resolved inputs and phase schedule alongside the workbook checks.
+Keep `DM2.p3d` with its companion directory `DM2.p3dat`. The analysis builder saves the resolved inputs and the sequence of phases alongside the workbook checks.
 
 ```text
 01 Inputs/checks/
@@ -150,7 +150,9 @@ Select **Phase 23** in **Staged construction**. Compare the X component of the P
 | 24 | Minimum (Trough) | 0 kN | 0 kN/m |
 | 25 | Average | 10 kN | 4.1773 kN/m |
 
-## 7. Follow the two paths from Phase 6
+<a id="7-follow-the-two-paths-from-phase-6"></a>
+
+## 7. Check the recording and accumulation branches
 
 The first irregular load cycle ends in Phase 6 at an average load of 5 kN. Expand both branches from Phase 6.
 
@@ -158,7 +160,7 @@ The first irregular load cycle ends in Phase 6 at an average load of 5 kN. Expan
 
 **Regular recording cycle.** Phases 7–10 take the load through the peak and trough and back to the average. The soil model records the strain path at each Gauss point. This branch must finish before Phase 11 starts.
 
-**Mechanical state.** In the properties of **Phase 11**, check that **Start from phase** is **Phase 6**. Phases 6 and 10 both end at 5 kN. The parent phase determines which stresses and displacements carry forward.
+**Starting at the end of irregular loading.** Open the properties of **Phase 11**. Check that **Start from phase** is **Phase 6**. Phases 6 and 10 both end at 5 kN. The parent phase determines which stresses and displacements carry forward.
 
 ![Phase 11 starts on the main branch at the same parent as the recording branch. Four recording entries appear above it.](../images/plaxis/branch-11.png)
 
@@ -166,7 +168,9 @@ The last step of Phase 11 sets the reference for accumulation in package 1. Phas
 
 ![Package 1 from initialisation through the final increment of 2,599 cycles in Phase 20.](../images/plaxis/branch-20.png)
 
-### Check the other packages
+<a id="check-the-other-packages"></a>
+
+### Check all four cyclic load packages in phase sequence
 
 | Package | Initial irregular cycle | Regular recording cycle | First initialisation and its parent | Last accumulation phase | Return to zero |
 |---:|---|---|---|---|---|

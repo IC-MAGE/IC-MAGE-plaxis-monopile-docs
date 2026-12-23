@@ -4,11 +4,13 @@ title: 4 · Plot ground-level movements
 ---
 # 4 · Plot ground-level displacement and rotation
 
-[All tutorials](../index.md) · [Previous · Extract](03-extract-results.md) · [Notebook 03](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/03_visualise_results.ipynb)
+[Notebook 03](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/03_visualise_results.ipynb)
 
-Use [03_visualise_results.ipynb](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/03_visualise_results.ipynb) to plot the ground-level response of DM2. Open the notebook beside `03 Results`. Use the [supplied results](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/tree/main/tutorials/Dunkirk%20DM2/03%20Results/DM2) or the export from Tutorial 3.
+To plot the ground-level response of DM2, open Notebook 03 beside `03 Results`. Use the [supplied results](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/tree/main/tutorials/Dunkirk%20DM2/03%20Results/DM2) or the export from Tutorial 3.
 
-## 1. Choose the displacement reference
+<a id="1-choose-the-displacement-reference"></a>
+
+## 1. Choose the reference for displacement and rotation
 
 **Total movement** is measured from the last step of Phase 2, when the pile is wished in place. It includes the initial irregular load cycle in each package and the three returns to zero load.
 
@@ -69,7 +71,9 @@ measures = [
 ]
 ```
 
-## 3. Plot total movement against total cycle number
+<a id="3-plot-total-movement-against-total-cycle-number"></a>
+
+## 3. Plot movement from Phase 2 against total cycles
 
 The four packages have average loads of 5, 10, 20 and 40 kN respectively. The model computes an initial irregular load cycle at each new average load level. Run **Figure 1 · Total cycles** to include each of these cycles at the end of the corresponding irregular loading phase.
 

@@ -4,11 +4,11 @@ title: 3 · Extract the results
 ---
 # 3 · Extract results from the completed analysis
 
-[All tutorials](../index.md) · [Previous · Build and verify](02-build-analysis.md) · [Notebook 02](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/02_extract_results.ipynb)
+[Notebook 02](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/02_extract_results.ipynb)
 
-**Using the supplied results.** Open the [reference export](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/tree/main/tutorials/Dunkirk%20DM2/03%20Results/DM2) and go to [the three files](#files). The native PLAXIS project is only needed for a new extraction.
+**Using the supplied results.** Open the [reference export](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/tree/main/tutorials/Dunkirk%20DM2/03%20Results/DM2) and go to [Output files](#files). The native PLAXIS project is only needed for a new extraction.
 
-**Using your calculated project.** Run [02_extract_results.ipynb](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/02_extract_results.ipynb) on the calculation machine. The notebook extracts the saved plate curve points so you can plot the results elsewhere without transferring the full project.
+**Using your calculated project.** Run Notebook 02 on the calculation machine. The notebook extracts the saved plate curve points so you can plot the results elsewhere without transferring the full project.
 
 ## 1. Locate the saved project
 
@@ -53,7 +53,9 @@ The default output for this example is `03 Results/DM2`. To keep a second export
 
 <a id="files"></a>
 
-### The three files
+<a id="the-three-files"></a>
+
+### Output files
 
 | File | Contents |
 |---|---|
