@@ -134,11 +134,17 @@ class Page(HTMLParser):
         super().__init__()
         self.ids = set()
         self.links = set()
+        self.tutorial_links = []
+        self.in_tutorial_nav = False
         self.feed(body)
         self.close()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "nav":
+            self.in_tutorial_nav = attrs.get("class") == "tutorial-nav"
+        if tag == "a" and self.in_tutorial_nav:
+            self.tutorial_links.append((attrs.get("href"), attrs.get("aria-current")))
         if "id" in attrs:
             self.ids.add(attrs["id"])
         for key in ("src", "href"):
@@ -147,13 +153,24 @@ class Page(HTMLParser):
         if tag == "img":
             require(attrs.get("alt"), f"Missing alternative text for {attrs.get('src')}")
 
+    def handle_endtag(self, tag):
+        if tag == "nav":
+            self.in_tutorial_nav = False
+
 
 def check_site(directory, prefix):
     """Check navigation, images and heading links under Pages or in an extracted guide."""
     pages = {file.relative_to(directory).as_posix(): Page(read(file)) for file in directory.rglob("*.html")}
     require({"index.html", "getting-started.html", "licences.html"} <= pages.keys() and len(pages) >= 7,
             "Build the complete Jekyll site before packaging")
+    tutorials = sorted(page for page in pages if page.startswith("tutorials/"))
     for page, contents in pages.items():
+        if page in tutorials:
+            steps = [(prefix + path if prefix else posixpath.basename(path),
+                      "page" if path == page else None) for path in tutorials]
+            require(contents.tutorial_links == steps, f"Check tutorial links and current step in {page}")
+            script = prefix + "tutorial.js" if prefix else "../tutorial.js"
+            require(script in contents.links and "sections" in contents.ids, f"Missing section menu in {page}")
         for name in LICENCES:
             target = (f"{PUBLIC}/blob/main/{name}" if prefix else
                       posixpath.relpath(name, posixpath.dirname("guide/" + page)))
@@ -282,6 +299,7 @@ def main():
         for path in (ROOT / "docs").rglob("*")
         if path.is_file() and path.suffix in {".md", ".css", ".png"}
     }
+    expected_site.add(Path("tutorial.js"))
     actual_site = {p.relative_to(SITE) for p in SITE.rglob("*") if p.is_file()}
     require(expected_site == actual_site, f"Unexpected site files: {actual_site ^ expected_site}")
     check_licences()

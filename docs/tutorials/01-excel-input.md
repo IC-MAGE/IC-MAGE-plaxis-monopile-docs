@@ -5,9 +5,9 @@ math: true
 ---
 # 1 · Specify a high-cycle monopile analysis in Excel
 
-[All tutorials](../index.md) · [Windows setup](../getting-started.md) · [Completed workbook](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/01%20Inputs/DM2.xlsx)
+[Windows setup](../getting-started.md) · [Completed workbook](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/01%20Inputs/DM2.xlsx)
 
-Use the 21 worksheets in `Master HCA.xlsx` to specify the Dunkirk DM2 analysis. The worked example uses library v0.8.0 and workbook layout 12.
+Use the 21 worksheets in the Excel template `Master HCA.xlsx` to specify the Dunkirk DM2 analysis. The worked example uses library v0.8.0 and workbook layout 12.
 
 ## Pile geometry and loading
 
@@ -178,7 +178,9 @@ Continue to [worksheet 4 · Borehole](#borehole-input) for the layer inputs. The
 | P30–P40 | Stiffness and strength limits, algorithm settings, amplitude limits and reversal mode |
 | P41–P50 | Alternative stiffness options, initialisation, output and energy controls |
 
-### The explicitly modelled cycle
+<a id="the-explicitly-modelled-cycle"></a>
+
+### Initial and recording cycles
 
 During the initial irregular cycle and the regular recording cycle, the maximum shear modulus at each Gauss point depends on void ratio e and mean effective stress p′. For DM2 the reference pressure is 100 kPa and the coefficient P04 is 94,400 kPa.
 
@@ -198,7 +200,11 @@ P40 = 22 selects reversal detection with Masing scaling. At a load reversal the 
 
 The difference between the current and critical state void ratios affects dilation and mobilised strength. This allows the fill and sand to respond differently despite sharing the same coefficients.
 
-### High cycle average strain accumulation with N
+<a id="high-cycle-average-strain-accumulation-with-n"></a>
+
+### High cycle strain accumulation
+
+The model calculates how the average strain changes with cycle number N.
 
 The **load amplitude** in worksheet **Cyclic loads**, column **E** is a force in kN. The **strain amplitude** A is local to each Gauss point. The model records six strain components during the regular recording cycle. It derives A from the radii of the strain loop in successive strain directions.
 
@@ -231,7 +237,9 @@ $$
 
 The model selects p′₀ to satisfy P = 0. It normalises the stress gradient of P to obtain **m** and sets the derivative with respect to θ to zero in this step.
 
-### High cycle average stress-strain changes coupling
+<a id="high-cycle-average-stress-strain-changes-coupling"></a>
+
+### Coupling average stress and strain changes during accumulation
 
 The pile and neighbouring soil constrain the total strain. The HCA stiffness matrix relates the effective stress change to the part of the total strain change remaining after plastic strain and accumulated strain are deducted.
 
@@ -463,7 +471,9 @@ In worksheet **High-cycle acc settings**, select **Direct** in cells **C3:C6**. 
 
 ![The four increment lists in column D. Columns I to K show the first two increments and their sum.](../images/excel/high-cycle.png)
 
-### Read the second package across its four increments
+<a id="read-the-second-package-across-its-four-increments"></a>
+
+### Check the four cycle increments in package 2
 
 The initial irregular cycle finishes in Phase 25. Enter `50,250,800,2199` as one text value in worksheet **High-cycle acc settings**, cell **D4**. Enter `3299` in worksheet **Cyclic loads**, cell **G4**. The worksheet calls this *Total cycles*. For this input it means the number of cycles assigned to accumulation.
 

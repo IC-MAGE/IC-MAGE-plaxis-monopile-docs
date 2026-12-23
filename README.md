@@ -19,8 +19,6 @@ Use desktop Excel for the inputs. The model requires licensed PLAXIS 3D and IC-M
 
 Extract `Dunkirk-DM2.zip` and open `guide/index.html`. The guide loads MathJax from a CDN to display the equations. Each release includes a SHA-256 checksum.
 
-Before the first release, use **Code → Download ZIP** and open `tutorials/Dunkirk DM2` in the extracted copy.
-
 ## Licences
 
 - [BSD-3-Clause](LICENSE) covers the notebooks, code examples and supporting code.

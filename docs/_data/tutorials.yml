@@ -1,0 +1,12 @@
+- url: /tutorials/01-excel-input.html
+  short: Excel
+  label: Excel input
+- url: /tutorials/02-build-analysis.html
+  short: Build
+  label: Build analysis
+- url: /tutorials/03-extract-results.html
+  short: Extract
+  label: Extract results
+- url: /tutorials/04-visualise-results.html
+  short: Plot
+  label: Plot results
