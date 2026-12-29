@@ -24,6 +24,8 @@ python tools/check_tutorial.py
 
 Open the generated `dist/Dunkirk-DM2.zip` and inspect `Dunkirk DM2/guide/index.html`. The archive also contains the workbook, schema, clean notebooks, reference export, compatibility record and both licence files. Open the footer links in the extracted guide to check the local copies. MathJax loads from a CDN.
 
+Use direct Pages links for notebook instructions. Readers often copy a notebook to another machine. Keep the equivalent section links in the example README. Packaging converts those links to the local edition. Check both destinations after changing a heading.
+
 ## Release a versioned download
 
 1. Test changed inputs or notebooks with the specified private library on an authorised machine. Keep PLAXIS verification records private. If the intended export changes, review the reference checks in `tools/check_tutorial.py`.

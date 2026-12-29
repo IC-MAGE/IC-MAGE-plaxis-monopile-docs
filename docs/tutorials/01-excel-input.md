@@ -7,7 +7,7 @@ math: true
 
 [Windows setup](../getting-started.md) · [Completed workbook](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/01%20Inputs/DM2.xlsx)
 
-Use the 21 worksheets in the Excel template `Master HCA.xlsx` to specify the Dunkirk DM2 analysis. The worked example uses library v0.8.0 and workbook layout 12.
+Use the 21 visible worksheets in `Master HCA.xlsx` to specify the Dunkirk DM2 analysis. This example uses library v0.10.1 and workbook layout 13.
 
 ## Pile geometry and loading
 
@@ -21,13 +21,13 @@ The pile undergoes four successive packages of one-way cyclic loading. The maxim
 
 Each cyclic load package starts at a different **average load**. PLAXIS computes an initial irregular load cycle to establish the response at the new load level. A separate regular recording cycle provides the strain path at each Gauss point. The high-cycle accumulation (HCA) model then predicts the strain accumulated over the specified number of cycles at the average load.
 
-> **Drainage conditions.** DM2 assumes fully drained sand. The analysis builder supports fully drained or fully undrained conditions only. It does not support hydromechanically coupled analyses, partial drainage or consolidation.
+> **Drainage conditions.** DM2 uses IC-MAGE-M02-HCA under fully drained conditions. Leave hydromechanical coupling off for all four packages.
 
 The [Dunkirk paper](https://doi.org/10.1680/jgeot.24.01404) describes the calibration. Figure 13 shows the finite-element model. Figure 16 compares the calculated response with the field measurements. The supplied calculation uses 11,100 cycles in package 4. The paper reports 11,110 and includes intermediate updates of the strain path. Here the model records the strain path once per package.
 
 ### Prepare the workbook
 
-1. Follow the [Windows setup guide](../getting-started.md) to create the blank master and schema in `01 Inputs`.
+1. [Prepare a working folder](../getting-started.md#3-prepare-a-working-folder-for-a-new-analysis) and create the blank master and schema in `01 Inputs`.
 2. Open the master in desktop Excel. Save a copy as `DM2.xlsx` beside `icmage_monopile.schema.json`.
 3. Set Excel calculation to **Automatic**. Retain the formulas in calculated cells. Leave optional inputs blank where indicated. Entering zero can override a default.
 
@@ -44,7 +44,7 @@ The worksheet order follows the workbook. Two dropdowns require IDs from a later
 
 ## 1. Main
 
-![Blank Main sheet, highlighting the starting entries and calculated geometry.](../images/excel/blank.png)
+![Blank Main worksheet with the input range B4 to B10 outlined.](../images/excel/blank.png)
 
 In worksheet **Main**, enter the values below. The pile centre is at X = Y = 0. The X–Z plane is a plane of symmetry for this loading direction. Select **Half space** and specify the total applied force for the pile.
 
@@ -55,7 +55,7 @@ In worksheet **Main**, enter the values below. The pile centre is at X = Y = 0. 
 | B6, B7 | `0`, `-5.4` | Ground and groundwater elevations in m |
 | B8, B9, B10 | `0.762`, `4`, `10` | Diameter D, embedded length L and stickup h in m |
 | B11, B12 | Keep formulas | Lateral extents of 30D and 20D |
-| B13, B14 | Keep `0.8.0` and `1.4` | Builder release and JSON format for this example |
+| B13, B14 | Keep `0.10.1` and `1.5` | Builder release and JSON format for this example |
 | B15 | `2` | Global coarseness for this mesh |
 | B16 | Optional | Note on the source of the load sequence |
 
@@ -63,7 +63,7 @@ To reproduce the worked example, copy the following note into cell **B16**. The 
 
 > Appendix D.2. Whole-pile forces. One start-up cycle per package plus the listed jumps. Initial recording only. One model day per cycle.
 
-![Completed Main sheet with the pile dimensions, extents and calculated elevations.](../images/excel/main.png)
+![Completed Main worksheet showing a toe at −4 m and a structure top at +10 m.](../images/excel/main.png)
 
 The calculated toe and top elevations in cells **B18** and **B19** are −4 m and +10 m. The lateral limits are X = ±22.86 m and Y = 0 to 15.24 m. For DM2 the base elevation in worksheet **Borehole**, cell **D7** overrides the suggestion in **Main**, cell **B20**.
 
@@ -96,14 +96,16 @@ K₀ is the initial ratio of horizontal to vertical effective stress. The limiti
 
 ### Set the default contact properties
 
-Complete columns **L:U** on the same three rows.
+**1. Check the permeability columns.** Leave **L3:N5** blank for the three drained materials. These cells hold the physical permeabilities in the X, Y and Z directions for coupled analyses.
 
-![Right side of Soil materials showing default strength, low-cycle stiffness and HCA participation.](../images/excel/strength.png)
+![Blank permeability cells L3 to N5 between the parameter set ID and the default cohesion.](../images/excel/permeability.png)
 
-- Leave **L3:N5** blank for the drained analysis.
-- Enter `0.1` kPa in **O3:O5** and `33.9` degrees in **P3:P5**. These are the default cohesion and friction angle for the zero-thickness interface. The soil itself has zero cohesion in parameter P14 on worksheet **Soil parameters**, cells **E19:F19**.
+**2. Set the contact properties.** Enter `0.1` kPa in **O3:O5** and `33.9` degrees in **P3:P5**. These are the default cohesion and friction angle for the zero-thickness interface. The soil itself has zero cohesion in parameter P14 on worksheet **Soil parameters**, cells **E19:F19**.
+
 - Select **Initial Gmax** in **Q3:Q5**. The builder derives the low-cycle stiffness from the initial maximum shear modulus. Leave **R3:S5** blank.
-- Keep the formulas in **T3:T5**. They refer to the stiffness method specified in worksheet **HCA interface properties**. Set **U3:U5** to `TRUE`.
+- Keep the formulas in **T3:T5**. They initially show **Keep ordinary stiffness**. Set **U3:U5** to `TRUE`.
+
+![Soil materials O to U showing the default strength, initial stiffness and HCA selection before entering the high-cycle properties.](../images/excel/strength-first.png)
 
 ## 3. Soil parameters
 
@@ -262,7 +264,7 @@ $$
 
 For e = 0.628 and p′ = 100 kPa the resulting moduli are **K ≈ 56,244 kPa** and **G ≈ 23,009 kPa**. The formula in worksheet **HCA interface properties**, column **C** uses the coefficient of 91,200 kPa.
 
-Here **coupling** describes the mechanical relation between stress and strain. DM2 is fully drained. The builder supports fully drained or fully undrained conditions only. Hydromechanically coupled analyses, partial drainage and consolidation are unsupported.
+This **mechanical coupling** relates stress and strain changes in the sand. Hydromechanical coupling governs the interaction between soil deformation and pore water flow. It is off for DM2.
 
 ### Numerical details
 
@@ -278,7 +280,7 @@ The five layers represent three materials. The additional boundaries define the 
 
 ![Blank borehole showing the layer, pressure and shaft selection columns.](../images/excel/blank-borehole.png)
 
-In worksheet **Borehole**, enter **A3:E7** using Z elevations in metres. The base of each layer must coincide with the top of the next.
+In worksheet **Borehole**, enter **A3:E7** using Z elevations in metres. The base of each layer must coincide with the top of the next. Only the last layer can use the suggested base elevation. For DM2 enter `-40` in **D7**.
 
 | Row | A | B · layer | C · top (m) | D · base (m) | E · soil material |
 |---:|---:|---|---:|---:|---|
@@ -370,9 +372,15 @@ Leave worksheet **Interface Su**, cells **F3:G7** blank. The five intervals foll
 
 ## 10. Optional interface materials
 
-![Empty table for separately defined materials.](../images/excel/custom.png)
+DM2 uses the zero-thickness interface properties defined in **Soil materials**. Leave this worksheet empty.
 
-Leave worksheet **Optional interface materials** empty. A separate material is only needed to override the default zero-thickness interface properties over a particular interval.
+**1. Strength and stiffness.** Make no entries in columns A to J. Keep the formulas in F.
+
+![The first ten columns of Optional interface materials identify a separate material and define its strength and reference stiffness.](../images/excel/custom.png)
+
+**2. Remaining properties.** Leave columns K to O blank. They apply to the same optional material.
+
+![The remaining five columns for the stiffness gradient, Poisson’s ratio and stiffness inputs.](../images/excel/custom-stiffness.png)
 
 ## 11. HCA interface properties
 
@@ -396,6 +404,8 @@ Cells **C3:C5** should each return 91,200 kPa. If a cell is blank, follow the so
 
 ![The three completed rows using the pressure and void ratio dependent bulk modulus.](../images/excel/hca.png)
 
+Return to **Soil materials**. Check that [cells T3:T5](../images/excel/strength.png) now show **Bulk modulus values**.
+
 **Example at Z = −3.5 m.** Worksheet **Borehole**, cell **E5** assigns *Sand above water table*. This is soil material 2 with an initial void ratio of 0.628.
 
 The zero-thickness interface uses **Initial Gmax** during the regular recording cycle. During accumulation the builder assigns `HCAintf_Sand above water table`. Its stiffness depends on the initial void ratio and effective pressure. The friction angle remains 33.9°.
@@ -418,34 +428,45 @@ Each cyclic load package ends at its average load. The three intervening monoton
 
 ## 14. Cyclic loads
 
-![The starting cyclic table showing the average, amplitude, frequency and calculated load limits.](../images/excel/blank-cyclic.png)
+First enter IDs `1` to `4` in **High-cycle acc settings A3:A6**. This populates the dropdown in **Cyclic loads I3:I6**.
 
-In worksheet **High-cycle acc settings**, enter IDs `1` to `4` in cells **A3:A6**. These IDs populate the dropdown in worksheet **Cyclic loads**, column **H**.
+<a id="specify-the-first-cyclic-load-package"></a>
 
-### Specify the first cyclic load package
+### 1. Define the load and frequency
 
-The specified load ranges from 0 to 10 kN. The average load is the midpoint of the range. The load amplitude is half the range. Both are 5 kN for this one-way load cycle.
+![Cyclic loads A to G before entering the loads. The outline covers the five inputs in A3 to E3.](../images/excel/blank-cyclic.png)
 
-1. In worksheet **Cyclic loads**, enter `1` in **A3** for the load ID and `1` in **B3** for the boundary condition. Select **Pseudo-static** in **C3**.
-2. Enter the average load in **D3** and the load amplitude in **E3**. Enter `5` in both cells.
-3. Enter `1.157407407407407E-05` Hz in **F3**. Workbook 12 has a single frequency field. This value gives a PLAXIS period of one model day per cycle in **L3**.
-4. Enter `5099` in **G3** and select settings ID `1` in **H3**.
-5. Set **I3** to `FALSE`. The builder supports fully drained or fully undrained conditions only. Hydromechanically coupled analyses, partial drainage and consolidation are unsupported.
+The first load ranges from 0 to 10 kN. Its average is 5 kN. Its amplitude is half the range, also 5 kN.
 
-![The first row shows the average load and load amplitude. Excel calculates the limits and period.](../images/excel/cyclic.png)
+1. In **Cyclic loads**, enter `1` in **A3** for the load ID and `1` in **B3** for the boundary condition. Select **Pseudo-static** in **C3**.
+2. Enter `5` in **D3** and **E3**. These are forces for the whole pile.
+3. Keep the formula in **F3**. One cycle takes one PLAXIS model day. Excel displays the frequency as `1.157E-05` Hz.
+4. Leave **G3** blank. The real frequency applies to hydromechanically coupled analyses.
 
-The initial irregular cycle takes the pile through the maximum and minimum loads before returning to the average load of 5 kN. It accounts for one of the 5,100 cycles in this package. The separate regular recording cycle supplies the strain path and adds no cycles to the loading programme.
+Copy **B3:C3** to rows 4–6. Use the load IDs, averages and amplitudes shown below. Keep the formulas in F. Leave **G4:G6** blank.
 
-### Specify the remaining packages
+![Four load packages with equal average loads and amplitudes of 5, 10, 20 and 40 kN. Excel calculates column F.](../images/excel/cyclic.png)
 
-Copy **B3:C3**, **F3** and **I3** down to row **6**. Retain the formulas in **J3:L6**. The minimum and maximum loads in columns **J** and **K** give the load range for each package.
+<a id="specify-the-remaining-packages"></a>
 
-| Row | A · load ID | D · average (kN) | E · amplitude (kN) | G · accumulated cycles | H · settings ID | Expected range (kN) |
+### 2. Set the cycle counts and check the limits
+
+Once you enter the loads, Excel displays the limits in K and L. The period in M is one model day.
+
+![After entering A to E, the inputs H to J remain blank. The calculated load limits and period are visible in K to M.](../images/excel/cycle-limits.png)
+
+1. Enter `5099` in **H3**. The heading **Total cycles** refers to cycles assigned to accumulation. The initial irregular cycle brings the package total to 5,100. The recording cycle adds no cycles to the loading programme.
+2. Select settings ID `1` in **I3**. Set **J3** to `FALSE` to turn off hydromechanical coupling. Copy **J3** down to row 6. Cells **G3:G6** turn grey. These cells remain editable, so check that all four are blank.
+3. Complete H and I for the remaining packages. Keep the formulas in **K3:M6**. Check the load limits and the model period.
+
+| Row | A · ID | D · Average (kN) | E · Amplitude (kN) | H · Accumulated cycles | I · Settings ID | K–L · Range (kN) |
 |---:|---:|---:|---:|---:|---:|---|
 | 3 | 1 | 5 | 5 | 5099 | 1 | 0–10 |
 | 4 | 2 | 10 | 10 | 3299 | 2 | 0–20 |
 | 5 | 3 | 20 | 20 | 8099 | 3 | 0–40 |
 | 6 | 4 | 40 | 40 | 11099 | 4 | 0–80 |
+
+![With coupling set to FALSE in J, the four blank frequency cells in G appear grey. Each PLAXIS period is 1.000 model day.](../images/excel/cyclic-controls.png)
 
 **Model time.** During accumulation the model advances one day per cycle. The irregular and regular recording cycles each advance the clock on their own branch. The monotonic returns to zero take no model time. Only the accumulation phases advance the accumulated cycle count.
 
@@ -475,7 +496,7 @@ In worksheet **High-cycle acc settings**, select **Direct** in cells **C3:C6**. 
 
 ### Check the four cycle increments in package 2
 
-The initial irregular cycle finishes in Phase 25. Enter `50,250,800,2199` as one text value in worksheet **High-cycle acc settings**, cell **D4**. Enter `3299` in worksheet **Cyclic loads**, cell **G4**. The worksheet calls this *Total cycles*. For this input it means the number of cycles assigned to accumulation.
+The initial irregular cycle finishes in Phase 25. The four increments in **High-cycle acc settings D4** must add up to the value in **Cyclic loads H4**. For package 2 this gives 3,299 accumulated cycles.
 
 | Package 2 | Phase 31 | Phase 33 | Phase 35 | Phase 37 |
 |---|---:|---:|---:|---:|
@@ -514,7 +535,7 @@ In worksheet **Curve points**, complete cells **A3:D4** before building the mode
 
 ![Curve point rows for the structure above ground and the embedded shaft.](../images/excel/points.png)
 
-An angular spacing of 180° selects opposite sides of the pile in the plane of loading. The two nodes at ground level provide the horizontal and vertical displacements needed to calculate translation and rotation. The embedded segment also has points at 0.2 m intervals.
+An angular spacing of 180° selects opposite sides of the pile in the plane of loading. The nodes on opposite sides at ground level provide the horizontal and vertical displacements needed to calculate translation and rotation. The embedded segment also has points at 0.2 m intervals.
 
 <a id="mesh"></a>
 
@@ -555,23 +576,25 @@ Leave worksheet **Mesh refinement planes** empty. The refinement cylinders and s
 
 ## 21. Numerical settings
 
-![Starting numerical settings with ten saved steps per phase in both groups.](../images/excel/blank-numeric.png)
+Selecting **High-cyclic** in **Main B4** sets the default maximum load fraction in **Numerical settings B5** to `0.020`. Keep this formula. It limits each step to 2% of the phase load change where this control applies.
 
-In worksheet **Numerical settings**, change the number of saved steps in cells **B3** and **B10** from `10` to `1`. Keep the remaining defaults.
+![Starting DM2 settings after selecting High-cyclic. B3 and B10 each show ten saved steps.](../images/excel/blank-numeric.png)
 
-| Load cell | Accumulation cell | Value | Function |
-|---|---|---:|---|
-| B3 | B10 | 1 | Saved complete states per phase |
-| B4 | B11 | 10000 | Upper limit on calculation steps |
-| B5 | B12 | 0.05 | Maximum load fraction per step where applicable |
-| B6 | B13 | 5 | Lower target for equilibrium iterations |
-| B7 | B14 | 15 | Upper target for equilibrium iterations |
-| B8 | B15 | 60 | Maximum equilibrium iterations per step |
-| B9 | B16 | 0.01 | Error tolerance |
+Change **B3** and **B10** from `10` to `1`. Keep the remaining defaults.
 
-![Completed loading and accumulation controls with the two saved-step entries reduced to one.](../images/excel/numeric.png)
+| Control | Load phases | Accumulation phases |
+|---|---|---|
+| Saved complete states per phase | B3 = 1 | B10 = 1 |
+| Upper limit on calculation steps | B4 = 10000 | B11 = 10000 |
+| Maximum load fraction per step | B5 = 0.020 | B12 = 0.05 |
+| Lower target for equilibrium iterations | B6 = 5 | B13 = 5 |
+| Upper target for equilibrium iterations | B7 = 15 | B14 = 15 |
+| Maximum equilibrium iterations per step | B8 = 60 | B15 = 60 |
+| Error tolerance | B9 = 0.01 | B16 = 0.01 |
 
-This limits storage to one complete field state per phase. PLAXIS still retains intermediate readings at the selected curve points.
+![Completed numerical settings with one saved step for both phase groups and different maximum load fractions.](../images/excel/numeric.png)
+
+PLAXIS saves one complete field state per phase and retains intermediate readings at the selected curve points. Some cyclic phases have their own load fraction limits.
 
 ## Before building the model
 
@@ -581,6 +604,7 @@ This limits storage to one complete field state per phase. PLAXIS still retains 
 | Soil | Water table −5.4 m. Three drained materials share two parameter sets. |
 | Shaft | Outside only. All three embedded intervals use the HCA copy. |
 | Loading | Four packages and three returns to zero. Final average load 40 kN. |
+| Cyclic loads | Real frequency blank in G3:G6. Coupling set to FALSE in J3:J6. |
 | Counts | 27,596 accumulated cycles. Four initial irregular cycles bring the total to 27,600. |
 | Results | A pair of plate points at ground level. One full state per phase. |
 

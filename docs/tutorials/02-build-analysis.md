@@ -6,9 +6,9 @@ title: 2 · Build and inspect the analysis
 
 [Notebook 01](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/01_build_analysis.ipynb)
 
-Use Notebook 01 to check the completed workbook and build the DM2 analysis. The checks run without PLAXIS. The build requires a licensed PLAXIS 3D Input session and the IC-MAGE-M02-HCA v2.0 model.
+Use Notebook 01 to check the [completed workbook](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/01%20Inputs/DM2.xlsx) and build the DM2 analysis. The checks run without PLAXIS. The build requires a licensed PLAXIS 3D Input session and the IC-MAGE-M02-HCA v2.0 model.
 
-The [Windows setup guide](../getting-started.md) covers the private library and PLAXIS scripting components. The reference calculation used PLAXIS 3D 2025.1.
+Check the [PLAXIS scripting requirements](../getting-started.md#1-install-anaconda-and-git) and [set up the Python environment](../getting-started.md#2-create-an-environment-for-dm2). The reference calculation used PLAXIS 3D 2025.1.
 
 The DM2 analysis assumes fully drained sand.
 
@@ -44,7 +44,16 @@ Open `01 Inputs/checks/DM2.check.log`. For this workbook the information message
 | Maximum load | `average_kN` + `amplitude_kN` gives 10, 20, 40 and 80 kN | Worksheet **Cyclic loads**, cells **D3:E6**. Column **E** takes the amplitude. |
 | Base of the soil domain | Z = −40 m | Worksheet **Borehole**, cell **D7** |
 
-In `loading.cyclic_packages` the field `total_cycles` corresponds to column **G** in worksheet **Cyclic loads**. For package 2 the value is `3299`.
+Check that `format_version` is `"1.5"`. In `loading.cyclic_packages`, compare package 2 with row 4 of **Cyclic loads**.
+
+| JSON field | Expected value | Excel |
+|---|---|---|
+| `frequency_Hz` | 1/86,400 Hz, or one cycle per model day | F4 |
+| `total_cycles` | 3299 | H4 |
+| `high_cycle_steps` | 2 | I4 |
+| `hydromechanical_coupling` | `false` | J4 |
+
+Leave G4 blank. The drained input omits `real_frequency_Hz`. Under `calculation`, check `max_load_fraction` in both groups. It is 0.02 for `load_phases` and 0.05 for `accumulation_phases`.
 
 Review any warnings and resolve errors in Excel. Save the workbook and repeat both cells. The build reads the workbook again, so corrections made only in `DM2.json` will be lost.
 
@@ -89,7 +98,7 @@ Keep `DM2.p3d` with its companion directory `DM2.p3dat`. The analysis builder sa
   DM2.p3dat/
 ```
 
-Open `DM2.phases.csv` read-only. Use the following columns to compare the intended loading history with **Staged construction** in Input.
+Open `DM2.phases.csv` read-only. Use the following columns to [check the recording and accumulation branches](#7-check-the-recording-and-accumulation-branches) in **Staged construction**.
 
 | Column | Meaning |
 |---|---|
@@ -106,11 +115,11 @@ Open `DM2.phases.csv` read-only. Use the following columns to compare the intend
 
 **Soil and groundwater.** Check the layer boundaries at Z = −2, −3, −4 and −5.4 m. The fill ends at −3 m. The water table is at −5.4 m. Compare the suction between −2 and −4 m with the 13.5 kPa specified in worksheet **Borehole**, cells **H3** and **G6**.
 
-The fill and both sand materials should use drained M02-HCA with K₀ = 0.4. Compare their initial void ratios with P02 in the assigned parameter sets.
+The fill and both sand materials should use drained IC-MAGE-M02-HCA with K₀ = 0.4. Compare their initial void ratios with P02 in the assigned parameter sets.
 
 **Structures.** View the pile along Y. The 14 mm elastic plate extends from +10 to −4 m and has zero unit weight. The outside shaft zero-thickness interface ends at the toe. The surface across the pile interior at the toe has no zero-thickness interface.
 
-**Mesh.** Look for thin elements where the mesh rings approach a layer boundary. The comparison mesh has **27,372 soil elements and 43,046 nodes**. The target range is 24,000–36,000 soil elements. Assessing mesh convergence requires a separate sensitivity study.
+**Mesh.** Look for thin elements where the mesh rings approach a layer boundary. The supplied calculation has **27,372 soil elements and 43,046 nodes**. The target range is 24,000–36,000 soil elements. Assessing mesh convergence requires a separate sensitivity study.
 
 ![The saved DM2 mesh on Y equals zero shown over the whole domain and enlarged at the pile toe. The two embedded shaft edges are highlighted.](../images/plaxis/mesh.png)
 
@@ -183,22 +192,42 @@ To check the operation assigned to a phase, compare the PLAXIS special option wi
 
 | DM2 examples | Meaning here |
 |---|---|
+| −1 | Load from the average to the peak in Phases 4, 23, 40 and 59. Return to zero in Phases 21, 38 and 57. |
 | 200 and −201, then 300 | Record strain and finish the recording |
 | 400 | Initialise the next increment and retain the cyclic history |
 | 600 | Initialise the next package with a full cycle counter reset |
 | −501 | Accumulate through one specified increment |
 
-Initialisation takes no model time. With the specified frequency, Phase 12 spans 100 model days and Phase 20 spans 2,599 model days.
+The first ramp to the average load takes 0.25 model days. Initialisation and the returns to zero take no model time. Phase 12 spans 100 model days and Phase 20 spans 2,599 model days. The maximum load fraction is 0.02 for the irregular cycle. It is 0.2 at the end of recording and during initialisation. Accumulation uses 0.05.
 
 ## 8. Calculate in PLAXIS
 
-The saved project is ready to transfer if the calculation will run on another machine. On the calculation machine, check that the same soil model is available.
+Save the inspected model. To calculate on another machine, transfer `DM2.p3d`, the full `DM2.p3dat` folder and `01 Inputs/checks` together. Confirm that the same IC-MAGE-M02-HCA model is installed.
 
-1. Save the inspected project. Follow the [M02-HCA manual](https://doi.org/10.5281/zenodo.24834299) for the working directory `C:\icmage\hca`. A fresh calculation requires an empty directory. First confirm that no other run uses it. Preserve previous records separately. The model creates the directory if needed.
-2. Include every recording branch in the calculation selection. Selecting only the final phase and its parents can omit the strain recordings.
-3. Choose **Calculate**. Each recording must finish before the corresponding initialisation. The model reads and removes the `.epsrec` files.
-4. Review the soil model messages. A missing strain recording or warning −51 needs investigation. Check the working directory. Repeat the recording branch before rerunning its dependent phases.
-5. Check that all phases through Phase 79 completed successfully. Save the project. In Output inspect the initial stresses and pore water pressures. Check that the soil reached equilibrium in Phase 1 before the pile was activated.
-6. Close the project in Input and Output. Keep the companion directory and matching build records for extraction.
+The [IC-MAGE-M02-HCA manual](https://doi.org/10.5281/zenodo.24834299) describes the strain records in `C:\icmage\hca`. Use one calculation at a time. Start a fresh calculation with an empty recording directory. Check that no other run is using it before moving any earlier records to a safe location.
+
+### Complete recording before initialisation
+
+Phases 7 and 11 both start from Phase 6. PLAXIS can calculate these branches concurrently. Phase 11 needs the strain history from Phases 7–10.
+
+1. In **Staged construction**, select **InitialPhase** through **Phase 10**. Leave Phase 11 and later phases unselected. Choose **Calculate**.
+2. Check that Phase 10 completed successfully. Leave the strain records in place.
+3. Calculate **Phase 11** alone. Keep **Start from phase** set to **Phase 6**. This supplies the starting stress and displacement.
+4. Check the recorded amplitude in Output as described below. Repeat the sequence for each remaining package.
+
+| Package | Calculate through recording | Then calculate alone | Start from phase |
+|---:|---|---:|---:|
+| 1 | InitialPhase to 10 | 11 | 6 |
+| 2 | 12–29 | 30 | 25 |
+| 3 | 31–46 | 47 | 42 |
+| 4 | 48–65 | 66 | 61 |
+
+### Check the recorded strain amplitude
+
+In PLAXIS Output select the last step of **Phase 11**. Display **HP55** for IC-MAGE-M02-HCA. This is the recorded strain amplitude. Inspect several stress points in the loaded sand close to the shaft. Repeat this check at the end of Phases 30, 47 and 66.
+
+Investigate unexpected zero amplitudes before continuing. The cycle count can advance even if recording failed. If the model reports `Warning 51: HCA initialise without recorded cycles`, stop and preserve the reports. Check the recording directory and the order of calculation before starting a fresh run.
+
+After checking Phase 66, calculate **Phases 67–79**. Confirm that all 80 phases succeeded. Inspect initial stresses and pore pressures in Output. Check equilibrium at the end of Phase 1. Save and close the project in Input and Output.
 
 [Next · Extract the completed analysis](03-extract-results.md)
