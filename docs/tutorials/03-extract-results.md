@@ -6,7 +6,7 @@ title: 3 · Extract the results
 
 [Notebook 02](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/02_extract_results.ipynb)
 
-**Using the supplied results.** Open the [reference export](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/tree/main/tutorials/Dunkirk%20DM2/03%20Results/DM2) and go to [Output files](#files). The native PLAXIS project is only needed for a new extraction.
+**Using the supplied results.** Go straight to [Plot results](04-visualise-results.md) or inspect the [three reference files](#files).
 
 **Using your calculated project.** Run Notebook 02 on the calculation machine. The notebook extracts the saved plate curve points so you can plot the results elsewhere without transferring the full project.
 
@@ -27,7 +27,7 @@ DM2 run/
   02_extract_results.ipynb
 ```
 
-Keep the full `.p3dat` directory beside the `.p3d` file. Use the two JSON records from the same build. If both are absent, the reader attempts to recover the schedule from the project. A single record or conflicting records will stop extraction.
+Keep the full `.p3dat` directory beside the `.p3d` file. Use the two JSON records from the same build. They describe the load packages, recording branches and cycle increments.
 
 In JupyterLab run **Locate the project** with the path to your saved project.
 
@@ -45,11 +45,20 @@ For a project outside the working folder, use an absolute path such as `Path("D:
 Run **Export the curve points**.
 
 ```python
-folder = results.extract(project)
+checks_dir = Path("01 Inputs/checks")
+folder = results.extract(project, checks_dir=checks_dir)
 print(folder)
 ```
 
-The default output for this example is `03 Results/DM2`. To keep a second export, replace the first line with `folder = results.extract(project, output="03 Results/Trial 2")`. Use the resulting path `03 Results/Trial 2/DM2` in Notebook 03.
+If the records have moved, change `checks_dir` to their new location. With this argument the reader stops if either record is missing or conflicts with the calculated project. Omitting `checks_dir` makes the reader infer the loading sequence from the project alone.
+
+The default output is `03 Results/DM2`. To keep a second export, replace the extraction line with the following call.
+
+```python
+folder = results.extract(project, checks_dir=checks_dir, output="03 Results/Trial 2")
+```
+
+For this export, set the [results folder in Notebook 03](04-visualise-results.md#2-read-the-response-in-calculation-order) to `03 Results/Trial 2/DM2`.
 
 <a id="files"></a>
 
@@ -57,13 +66,13 @@ The default output for this example is `03 Results/DM2`. To keep a second export
 
 ### Output files
 
-| File | Contents |
+| Reference file | Contents |
 |---|---|
-| `checks.json` | Project identity, completion status and warnings |
-| `response.csv` | Displacement, rotation, load and cycle count at each saved step |
-| `points.csv` | Individual plate node readings used to calculate the response |
+| [checks.json](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/03%20Results/DM2/checks.json) | Project identity, completion status and warnings |
+| [response.csv](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/03%20Results/DM2/response.csv) | Displacement, rotation, load and cycle count at each saved step |
+| [points.csv](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/03%20Results/DM2/points.csv) | Individual plate node readings used to calculate the response |
 
-In `checks.json` the supplied project is named **009 Dunkirk DM2**. Your build takes the name **DM2** from the workbook filename.
+The supplied export identifies `DM2.p3d` in `checks.json`. Check that `source` reads `PLAXIS project and original build records`. The calculation has 2,251 saved response rows and 24,761 plate readings.
 
 ### Find the start of accumulation in package 2
 
@@ -71,9 +80,9 @@ Open `response.csv` read-only and filter for Phases 30 and 31. At the new averag
 
 | Reading | Accumulated cycles in package 2 | From Phase 2 | During accumulation |
 |---|---:|---:|---:|
-| Phase 30 · step 6 | 0 | 1.0953 mm | 0.0000 mm |
-| Phase 31 · step 1 | 0.1 | 1.1030 mm | 0.0077 mm |
-| Phase 31 · step 24 | 50 | 1.5668 mm | 0.4715 mm |
+| Phase 30 · step 6 | 0 | 1.0961 mm | 0.0000 mm |
+| Phase 31 · step 1 | 0.1 | 1.1042 mm | 0.0081 mm |
+| Phase 31 · step 24 | 50 | 1.5726 mm | 0.4765 mm |
 
 The displacement columns are `ground_level_ux_m` and `package_ground_level_ux_m`, converted from metres to millimetres. A blank package value means the reference has yet to be established. Use `package_zero` to locate the reference in a new calculation because the number of steps can vary.
 
@@ -95,6 +104,7 @@ if checks["status"] != "ok" or checks["phases_completed"] != checks["phases_expe
 | If extraction stops | Check |
 |---|---|
 | Project in use | Wait for the solver and both PLAXIS windows to release the project. Leave database side files intact. |
+| Missing build records | Point `checks_dir` to both original JSON files from this build. |
 | Unexpected phase sequence | Compare the build records with the last phase that completed successfully. |
 | Missing ground-level movement | Confirm that both plate nodes were selected before calculation. |
 

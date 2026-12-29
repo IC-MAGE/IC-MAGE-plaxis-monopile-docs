@@ -2,19 +2,20 @@
 layout: default
 title: Dunkirk DM2 tutorials
 ---
-# Dunkirk DM2 cyclic pile test
+# IC-MAGE-plaxis-monopile analysis builder tutorial: Dunkirk DM2 cyclic pile test
 
-Use the IC-MAGE analysis builder to simulate the lateral cyclic load test on pile DM2 in Dunkirk sand. Track the displacement and rotation at ground level over **27,600 cycles**.
+Use the IC-MAGE analysis builder to set up a simplified analysis of the lateral cyclic load test on PISA JIP test pile DM2 carried out at Dunkirk. Run the analysis, and use the results extraction tools to compute displacements and rotations at ground level (mudline) from nodal displacements.
 
-Start with [Tutorial 1](tutorials/01-excel-input.md) to build the model. To plot the supplied results without running PLAXIS, go straight to [Tutorial 4](tutorials/04-visualise-results.md).
 
-The [worked example](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/tree/main/tutorials/Dunkirk%20DM2) contains the completed workbook, three notebooks and the extracted results. The notebooks require access to the private `IC-MAGE-plaxis-monopile` library. Follow the [Windows setup guide](getting-started.md) before running them.
+[Specify the analysis in Excel](tutorials/01-excel-input.md) or [plot the supplied results](tutorials/04-visualise-results.md) without running PLAXIS.
+
+The [worked example](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/tree/main/tutorials/Dunkirk%20DM2) contains the completed workbook, three notebooks and the extracted results. All three notebooks require the `IC-MAGE-plaxis-monopile` library. The [Windows setup guide](getting-started.md#choose-a-starting-point) explains how to request beta access and install the library.
 
 | Tutorial | Task | Requirements |
 |---|---|---|
 | [1 · Specify the analysis in Excel](tutorials/01-excel-input.md) | Define the soil profile, pile geometry and loading sequence | Desktop Excel and the blank master workbook |
 | [2 · Build the PLAXIS model](tutorials/02-build-analysis.md) | Check the inputs and inspect the model before calculation | Notebook 01, licensed PLAXIS 3D and the model DLL |
-| [3 · Extract the results](tutorials/03-extract-results.md) | Export the saved plate readings and verify the cycle counts | Notebook 02 and the calculated project with its data folder |
+| [3 · Extract the results](tutorials/03-extract-results.md) | Export the saved plate readings and verify the cycle counts | Notebook 02, the closed project with its data folder and the matching build records |
 | [4 · Plot the response](tutorials/04-visualise-results.md) | Compare total and accumulated movements at ground level | Notebook 03 and the supplied results or your own export |
 
 ## Loading sequence
@@ -40,6 +41,6 @@ The [Dunkirk paper](https://doi.org/10.1680/jgeot.24.01404) describes the field 
 | Strain recording | Initial recording and intermediate updates | Initial recording only |
 | Cycles in package 4 | 11,110 | 11,100 |
 
-The tutorial uses PLAXIS 3D 2025.1 and IC-MAGE-M02-HCA v2.0. The sand is fully drained. Library v0.8.0 supports fully drained or fully undrained analyses only.
+The tutorial uses library v0.10.1, PLAXIS 3D 2025.1 and IC-MAGE-M02-HCA v2.0. The sand is fully drained.
 
-[Tutorial releases](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/releases)
+[Tutorial releases](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/releases) · [Authors and funding](licences.md#authors-and-funding)

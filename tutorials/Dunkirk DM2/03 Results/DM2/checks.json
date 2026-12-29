@@ -1,12 +1,12 @@
 {
-  "project": "009 Dunkirk DM2.p3d",
-  "project_sha256": "fb93f50b40aa6544b655b2a4129f55434fa3ecdd59cb4cb9bf5d2b1d109de711",
+  "project": "DM2.p3d",
+  "project_sha256": "e83b098d1682e6a594f66b1e1ee20b4b7aa8e19ddbf457ec405410576ec06144",
   "source": "PLAXIS project and original build records",
   "records_sha256": {
-    "009 Dunkirk DM2.complete.json": "40be0d3b91ca5eff047230943445833863311e4d0b51937c713b2a70471b0737",
-    "009 Dunkirk DM2.phases.json": "2cef1127374a8c6038c21ecdbc9590deb5268971e56932f6690c6d015362e20f"
+    "DM2.complete.json": "544b45e5a5b53d2a48ba3b15fdba743b444e44fe1902d92655199c42a6516ddc",
+    "DM2.phases.json": "5eb27a4f3bef8f5fdf7229e70f13d15050b9e897476402da8afceb8a70b9ab73"
   },
-  "input_sha256": "11e5ceb6bf45b25f43af8b874803e2218ba97f92f39e68946e66682237ff0276",
+  "input_sha256": "89950c658cd025222e8206149556857f7a9ebb76762889328477a620125a72d1",
   "diameter_m": 0.762,
   "structure_top_z_m": 10,
   "load_application_point_z_m": 10,
@@ -18,7 +18,7 @@
     "1": 0,
     "2": 100000,
     "3": -1,
-    "4": 0,
+    "4": -1,
     "5": -1,
     "6": -1,
     "7": 200,
@@ -35,9 +35,9 @@
     "18": -501,
     "19": 400,
     "20": -501,
-    "21": 0,
+    "21": -1,
     "22": -1,
-    "23": 0,
+    "23": -1,
     "24": -1,
     "25": -1,
     "26": 200,
@@ -52,9 +52,9 @@
     "35": -501,
     "36": 400,
     "37": -501,
-    "38": 0,
+    "38": -1,
     "39": -1,
-    "40": 0,
+    "40": -1,
     "41": -1,
     "42": -1,
     "43": 200,
@@ -71,9 +71,9 @@
     "54": -501,
     "55": 400,
     "56": -501,
-    "57": 0,
+    "57": -1,
     "58": -1,
-    "59": 0,
+    "59": -1,
     "60": -1,
     "61": -1,
     "62": 200,
@@ -102,16 +102,16 @@
     "rotation": "rad",
     "moment": "kN m"
   },
-  "library": "0.8.0",
+  "library": "0.10.1",
   "database": {
-    "bytes": 15307411456,
-    "modified_ns": 1797476253877073000
+    "bytes": 17794519040,
+    "modified_ns": 1798477635752217200
   },
   "status": "ok",
   "warnings": [],
   "phases_completed": 80,
   "phases_expected": 80,
-  "rows": 1339,
+  "rows": 2251,
   "selected_plate_records": [
     {
       "location": "structure_top_right",
@@ -247,5 +247,5 @@
     }
   ],
   "last_main_phase": 79,
-  "elapsed_seconds": 45.422
+  "elapsed_seconds": 20.094
 }

@@ -6,6 +6,7 @@ import hashlib
 import json
 import posixpath
 import re
+from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -24,11 +25,15 @@ ASSET = "Dunkirk-DM2.zip"
 REPO = "IC-MAGE/IC-MAGE-plaxis-monopile-docs"
 PUBLIC = f"https://github.com/{REPO}"
 PREFIX = f"/{REPO.split('/')[-1]}/"
+PAGES = "https://ic-mage.github.io" + PREFIX
 SCHEMA = "icmage_monopile.schema.json"
 BOOKS = ["DM2.xlsx"]
 NOTEBOOKS = ["01_build_analysis.ipynb", "02_extract_results.ipynb", "03_visualise_results.ipynb"]
 RESULTS = ["checks.json", "points.csv", "response.csv"]
 LICENCES = ("LICENSE", "LICENSE-DOCUMENTATION")
+# First initialisation, last accumulation phase, package cycles and accumulated cycles.
+PACKAGES = [(11, 20, 5099, 5099), (30, 37, 3299, 8398),
+            (47, 56, 8099, 16497), (66, 79, 11099, 27596)]
 
 
 def require(condition, explanation):
@@ -75,6 +80,9 @@ def check_inputs(info):
     folder = KIT / "01 Inputs"
     data = json.loads(read(folder / SCHEMA))
     require(data["properties"]["format_version"]["const"] == info["json_format"], "JSON format mismatch")
+    package_fields = data["$defs"]["CyclicPackage"]["properties"]
+    require({"frequency_Hz", "real_frequency_Hz", "hydromechanical_coupling"} <= package_fields.keys(),
+            "Check cyclic loading fields in the supplied schema")
     for name in BOOKS:
         path = folder / name
         with ZipFile(path) as workbook:
@@ -90,10 +98,18 @@ def check_inputs(info):
         require(str(main["B14"].value) == info["json_format"], "Workbook format mismatch")
         require(main["C14"].hyperlink and main["C14"].hyperlink.target == SCHEMA,
                 f"{name} should link to the adjacent schema")
+        loads = book["Cyclic loads"]
+        require([cell.value for cell in loads["F2:J2"][0]] == [
+            "PLAXIS frequency [Hz]", "Real frequency [Hz]", "Total cycles",
+            "High-cycle acc ID", "Hydromechanical coupling",
+        ], "Check the Cyclic loads columns")
+        for i, (_, _, cycles, _) in enumerate(PACKAGES, start=3):
+            require(loads[f"G{i}"].value is None and loads[f"H{i}"].value == cycles
+                    and loads[f"J{i}"].value is False, f"Check drained DM2 inputs in Cyclic loads row {i}")
         book.close()
 
 
-def check_kit(info):
+def check_kit(info, pages):
     """Use an explicit file list and never execute contributed notebooks."""
     expected = {"README.md", *NOTEBOOKS, f"01 Inputs/{SCHEMA}"}
     expected.update(f"01 Inputs/{name}" for name in BOOKS)
@@ -107,26 +123,51 @@ def check_kit(info):
         page, = (ROOT / "docs/tutorials").glob(f"{number:02d}-*.md")
         guide = read(page)
         for cell in notebook.cells:
+            if cell.cell_type == "markdown":
+                check_links(cell.source, KIT / name, KIT, pages)
             if cell.cell_type == "code":
                 require(cell.execution_count is None and not cell.outputs, f"Clear outputs in {name}")
                 compile(cell.source, name, "exec")
                 require(cell.source.strip() in guide, f"Synchronise {name} and {page.name}")
+    check_results(info)
+    return sorted(expected)
+
+
+def check_results(info):
+    """Check the supplied calculation against the four DM2 packages and the released library."""
     export = KIT / "03 Results/DM2"
     checks = json.loads(read(export / "checks.json"))
-    require(checks["status"] == "ok" and checks["phases_completed"] == checks["phases_expected"] == 80,
-            "Incomplete DM2 calculation")
+    require(checks["library"] == info["library_tag"].removeprefix("v")
+            and checks["project"] == "DM2.p3d"
+            and checks["source"] == "PLAXIS project and original build records"
+            and set(checks["records_sha256"]) == {"DM2.complete.json", "DM2.phases.json"},
+            "Check the library version, DM2 project and original build records")
+    require(checks["status"] == "ok" and not checks["warnings"]
+            and checks["phases_completed"] == checks["phases_expected"] == 80,
+            "Check DM2 completion and warnings")
+    options = checks["phase_special_options"]
+    require(all(options.get(str(n)) == -1 for n in (4, 23, 40, 59, 21, 38, 57)),
+            "Check the mean-to-peak loads and returns to zero")
     with (export / "response.csv").open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
     require(len(rows) == checks["rows"], "Response row count differs from checks.json")
     main = [row for row in rows if row["branch"] == "main"]
-    require([int(row["phase"]) for row in main if row["package_zero"] == "True"] == [11, 30, 47, 66],
-            "DM2 package references have changed")
-    require(float(main[-1]["N_accumulated"]) == 27596, "Check the final DM2 cycle count")
+    origins = [r for r in main if r["package_zero"] == "True"]
+    last = {r["trace_sequence"]: r for r in main if r["role"] == "accumulation"}
+    require(len(origins) == len(last) == len(PACKAGES), "Expected four DM2 packages")
+    for origin, (start, end, cycles, total) in zip(origins, PACKAGES):
+        final = last.get(origin["trace_sequence"])
+        require(final and int(origin["phase"]) == start and int(final["phase"]) == end
+                and origin["phase_end"] == final["phase_end"] == "True"
+                and float(final["N_package"]) == cycles and float(final["N_accumulated"]) == total,
+                f"Check DM2 package from Phase {start} to Phase {end}")
     with (export / "points.csv").open(encoding="utf-8-sig", newline="") as stream:
         points = csv.DictReader(stream)
         require({"location", "ux_m", "uz_m"} <= set(points.fieldnames or []), "Unexpected point columns")
-        require(sum(1 for _ in points) == 14729, "Check the DM2 point export")
-    return sorted(expected)
+        counts = Counter((r["phase"], r["step_id"]) for r in points)
+    expected = {(r["phase"], r["step_id"]): len(checks["selected_plate_records"]) for r in rows}
+    require(counts == expected and sum(counts.values()) == 24761,
+            "Check the DM2 plate readings for each saved response step")
 
 
 class Page(HTMLParser):
@@ -134,6 +175,8 @@ class Page(HTMLParser):
         super().__init__()
         self.ids = set()
         self.links = set()
+        self.styles = []
+        self.scripts = []
         self.tutorial_links = []
         self.in_tutorial_nav = False
         self.feed(body)
@@ -141,6 +184,10 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "link" and attrs.get("rel") == "stylesheet":
+            self.styles.append(attrs.get("href", ""))
+        if tag == "script" and "src" in attrs and not attrs["src"].startswith("https://"):
+            self.scripts.append(attrs["src"])
         if tag == "nav":
             self.in_tutorial_nav = attrs.get("class") == "tutorial-nav"
         if tag == "a" and self.in_tutorial_nav:
@@ -164,13 +211,19 @@ def check_site(directory, prefix):
     require({"index.html", "getting-started.html", "licences.html"} <= pages.keys() and len(pages) >= 7,
             "Build the complete Jekyll site before packaging")
     tutorials = sorted(page for page in pages if page.startswith("tutorials/"))
+    versions = set()
     for page, contents in pages.items():
+        root = prefix or ("../" if page in tutorials else "")
+        require(len(contents.styles) == 1, f"Expected one stylesheet in {page}")
+        style, _, version = contents.styles[0].partition("?v=")
+        require(style == root + "style.css" and version.isdigit(), f"Check stylesheet URL in {page}")
+        versions.add(version)
         if page in tutorials:
             steps = [(prefix + path if prefix else posixpath.basename(path),
                       "page" if path == page else None) for path in tutorials]
             require(contents.tutorial_links == steps, f"Check tutorial links and current step in {page}")
-            script = prefix + "tutorial.js" if prefix else "../tutorial.js"
-            require(script in contents.links and "sections" in contents.ids, f"Missing section menu in {page}")
+            require(contents.scripts == [f"{root}tutorial.js?v={version}"] and "sections" in contents.ids,
+                    f"Check the section menu and script version in {page}")
         for name in LICENCES:
             target = (f"{PUBLIC}/blob/main/{name}" if prefix else
                       posixpath.relpath(name, posixpath.dirname("guide/" + page)))
@@ -203,7 +256,41 @@ def check_site(directory, prefix):
             if uri.fragment:
                 require(target in pages and unquote(uri.fragment) in pages[target].ids,
                         f"Missing heading in {page}: {link}")
+    require(len(versions) == 1, "All pages must use the same asset version")
     print(f"Checked {len(pages)} rendered pages in {directory.name}.")
+    return pages
+
+
+def check_links(text, source, root, pages):
+    """Check Markdown links from GitHub, copied notebooks and the downloaded README."""
+    for link in re.findall(r"\]\(([^)]+)\)", text):
+        url = urlsplit(link)
+        if link.startswith(PAGES):
+            key = unquote(url.path[len(PREFIX):]) or "index.html"
+        elif url.scheme == "https":
+            continue
+        else:
+            require(not (url.scheme or url.netloc), f"Unexpected URL in {source}: {link}")
+            target = (source.parent / unquote(url.path)).resolve()
+            require(target.is_relative_to(root) and target.exists(), f"Broken link in {source}: {link}")
+            if target.suffix != ".html":
+                continue
+            key = target.relative_to(root / "guide").as_posix()
+        require(key in pages, f"Missing tutorial in {source}: {link}")
+        if url.fragment:
+            require(unquote(url.fragment) in pages[key].ids, f"Missing heading in {source}: {link}")
+
+
+def portable_readme(text):
+    """Link to the edition bundled with this download. Copied notebooks stay online."""
+    intro = ("Open `guide/index.html` in your browser or use the section links below. "
+             "The notebooks link to the current website. Use this guide for the downloaded edition.")
+    text = text.replace(f"]({PAGES})", "](guide/index.html)")
+    text = text.replace(f"]({PAGES}", "](guide/")
+    for name in LICENCES:
+        text = text.replace(f"](../../{name})", f"]({name})")
+    title, body = text.split("\n", 1)
+    return f"{title}\n\n{intro}\n{body}"
 
 
 def portable_html(page, contents):
@@ -237,9 +324,7 @@ def build_archive(info, inputs):
             dest = folder / item
             dest.parent.mkdir(parents=True, exist_ok=True)
             if item == "README.md":
-                text = re.sub(r"\.\./\.\./docs/([^)]+)\.md", r"guide/\1.html", read(src))
-                for name in LICENCES:
-                    text = text.replace(f"](../../{name})", f"]({name})")
+                text = portable_readme(read(src))
                 dest.write_text(text, encoding="utf-8", newline="\n")
             else:
                 dest.write_bytes(src.read_bytes())
@@ -254,7 +339,9 @@ def build_archive(info, inputs):
                 dest.write_text(body, encoding="utf-8", newline="\n")
             else:
                 dest.write_bytes(src.read_bytes())
-        check_site(folder / "guide", "")
+        offline = check_site(folder / "guide", "")
+        readme = folder / "README.md"
+        check_links(read(readme), readme, folder, offline)
         with ZipFile(archive, "w", ZIP_DEFLATED) as bundle:
             for path in sorted(folder.rglob("*")):
                 if path.is_file():
@@ -287,12 +374,6 @@ def main():
                 check_text(read(path), path.name)
     for file in ("README.md", "PUBLISHING.md", "compatibility.yml"):
         check_text(read(ROOT / file), file)
-    for path in [ROOT / "README.md", ROOT / "PUBLISHING.md", KIT / "README.md"]:
-        for link in re.findall(r"\]\(([^)]+)\)", read(path)):
-            if link.startswith("https://"):
-                continue
-            target = (path.parent / unquote(urlsplit(link).path)).resolve()
-            require(target.is_relative_to(ROOT) and target.exists(), f"Broken link in {path}: {link}")
     # Reject files outside the intended guide, including accidentally copied private records.
     expected_site = {
         (path.with_suffix(".html") if path.suffix == ".md" else path).relative_to(ROOT / "docs")
@@ -303,8 +384,10 @@ def main():
     actual_site = {p.relative_to(SITE) for p in SITE.rglob("*") if p.is_file()}
     require(expected_site == actual_site, f"Unexpected site files: {actual_site ^ expected_site}")
     check_licences()
-    inputs = check_kit(info)
-    check_site(SITE, PREFIX)
+    pages = check_site(SITE, PREFIX)
+    inputs = check_kit(info, pages)
+    for path in [ROOT / "README.md", ROOT / "PUBLISHING.md", KIT / "README.md"]:
+        check_links(read(path), path, ROOT, pages)
     build_archive(info, inputs)
 
 

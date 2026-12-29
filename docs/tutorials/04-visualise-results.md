@@ -6,7 +6,7 @@ title: 4 · Plot ground-level movements
 
 [Notebook 03](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/blob/main/tutorials/Dunkirk%20DM2/03_visualise_results.ipynb)
 
-To plot the ground-level response of DM2, open Notebook 03 beside `03 Results`. Use the [supplied results](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/tree/main/tutorials/Dunkirk%20DM2/03%20Results/DM2) or the export from Tutorial 3.
+To plot the ground-level response of DM2, open Notebook 03 beside `03 Results`. Use the [supplied results](https://github.com/IC-MAGE/IC-MAGE-plaxis-monopile-docs/tree/main/tutorials/Dunkirk%20DM2/03%20Results/DM2) or [your own export](03-extract-results.md#files).
 
 <a id="1-choose-the-displacement-reference"></a>
 
@@ -29,7 +29,9 @@ At the joint between the two pile segments, `points.csv` can contain several rea
 
 ## 2. Read the response in calculation order
 
-Run **Read the DM2 results**. The main branch contains the physical loading history. The regular recording cycles belong to separate branches. Their strain paths inform the calculation, but their displacements do not carry forward.
+If you chose a different [output folder](03-extract-results.md#2-export-the-curve-points), change the path in `results.read`. Run **Read the DM2 results**.
+
+The main branch contains the physical loading history. The regular recording cycles belong to separate branches. Their strain paths inform the calculation, but their displacements do not carry forward.
 
 ```python
 import numpy as np
@@ -153,11 +155,11 @@ summary
 
 | Package | Reference → end | Total cycles | Total displacement (mm) | Total rotation (°) | Accumulated displacement (mm) | Accumulated rotation (°) |
 |---|---|---:|---:|---:|---:|---:|
-| 1 | 11 → 20 | 5,100 | 0.6773 | 0.02195 | 0.3659 | 0.00762 |
-| 2 | 30 → 37 | 8,400 | 2.3471 | 0.06422 | 1.2519 | 0.02569 |
-| 3 | 47 → 56 | 16,500 | 9.6706 | 0.23045 | 6.2287 | 0.12741 |
-| 4 | 66 → 79 | 27,600 | 38.6392 | 0.86081 | 25.8677 | 0.52916 |
+| 1 | 11 → 20 | 5,100 | 0.6808 | 0.02203 | 0.3706 | 0.00773 |
+| 2 | 30 → 37 | 8,400 | 2.3531 | 0.06434 | 1.2569 | 0.02581 |
+| 3 | 47 → 56 | 16,500 | 9.6915 | 0.23109 | 6.2334 | 0.12773 |
+| 4 | 66 → 79 | 27,600 | 37.9768 | 0.84940 | 25.1337 | 0.51582 |
 
-At the start of accumulation in package 4 the pile has already moved 12.7715 mm at ground level. This includes the initial irregular cycle up to 80 kN. The subsequent 25.8677 mm accumulates at an average load of 40 kN.
+At the start of accumulation in package 4 the pile has already moved 12.8431 mm at ground level. This includes the initial irregular cycle up to 80 kN. The subsequent 25.1337 mm accumulates at an average load of 40 kN.
 
 [Return to the tutorials](../index.md)
