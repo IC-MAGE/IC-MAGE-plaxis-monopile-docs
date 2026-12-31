@@ -39,6 +39,10 @@ runs:
           echo "A matching release is unavailable. Using the public example directory."
         fi
 
+    - name: Prepare page revisions and tutorial versions
+      shell: bash
+      run: python tools/check_tutorial.py --prepare-pages
+
     - name: Build GitHub Pages
       uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
       with:

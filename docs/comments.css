@@ -1,0 +1,64 @@
+/* DM2 annotations. Loaded in the comment panel’s shadow root. */
+:host {all:initial;color:#152e4e;font:14px/1.48 system-ui,sans-serif;--navy:#002147;--teal:#006b60;--line:#c8d6e5}
+* {box-sizing:border-box}
+[hidden]{display:none!important}
+button,textarea,input,select{font:inherit;color:inherit}
+button{border:1px solid #91a9c4;background:white;color:var(--navy);border-radius:5px;padding:6px 10px;cursor:pointer;font-weight:550}
+button:hover{background:#eaf0fb}
+button:disabled{opacity:.58;cursor:wait}
+button.primary{background:var(--navy);border-color:var(--navy);color:white}
+button.primary:hover{background:#064a83}
+button.on{background:var(--teal);color:white}
+button.text{font-weight:500;text-decoration:underline;text-underline-offset:3px;border:none;color:#003ccb;padding:3px;background:none}
+button.danger,.error{color:#a62526}
+:focus-visible{outline:3px solid #008979;outline-offset:2px}
+p{margin:.45rem 0}
+h2{font-size:18px;margin:0;color:var(--navy)}
+h3{font-size:15px;color:var(--navy);background:#edf3fa;margin:.9rem 0 .2rem;padding:.4rem}
+.bar,.editor,.tip,.ask,.panel{position:fixed}
+.bar,.editor,.ask,.panel{background:#fff;border:1px solid var(--line);box-shadow:0 4px 22px #00214724}
+.bar{bottom:14px;right:16px;z-index:35;display:flex;gap:7px;border-radius:8px;padding:7px}
+.tip{z-index:45;top:14px;left:50%;transform:translateX(-50%);max-width:95vw;width:max-content;background:var(--navy);color:white;padding:8px 15px;border-radius:6px;pointer-events:none}
+.ask{z-index:36;box-shadow:0 2px 12px #00214738}
+.editor{z-index:42;width:min(365px,calc(100vw - 22px));border-radius:9px;padding:14px;max-height:calc(100dvh - 24px);overflow:auto}
+.editor h2{font-size:16px}
+.editor textarea{width:100%;min-height:112px;max-height:40vh;resize:vertical;padding:9px;border:1px solid #829ebc;border-radius:5px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:7px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.context{font-size:12.5px;font-weight:600;color:#405a75;margin:6px 0}
+.quote{padding:6px 9px;background:#edf9f6;border-left:3px solid var(--teal);max-height:88px;overflow:auto;overflow-wrap:anywhere;font-size:13px;margin:6px 0 8px;white-space:pre-wrap}
+.small,.status{font-size:12.5px;color:#4a6076}
+.error{background:#fff2ef;padding:6px 8px;font-weight:500;border-left:3px solid #be321f}
+.panel{z-index:38;inset:0 0 0 auto;width:min(376px,96vw);overflow:auto;overscroll-behavior:contain;padding:0 14px 30px}
+.panel header{background:white;position:sticky;top:0;padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.panel input[type=search]{min-width:0;border:1px solid #96afc8;padding:7px;border-radius:4px;font-size:13px}
+.panel input[type=search]{flex:1;width:140px}
+.item{padding:11px 3px;border-bottom:1px solid var(--line)}
+.comment{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+.done .comment{color:#526881}
+.marks{position:fixed;inset:0;z-index:32;pointer-events:none;overflow:hidden}
+.hl,.pin{position:absolute}
+.hl{background:#ffd34b66;border-radius:2px}
+.pin{pointer-events:auto;background:#b63622;color:white;min-width:24px;height:24px;padding:0 5px;font:650 12px/22px system-ui;border-radius:16px;border:1px solid white;box-shadow:0 1px 3px #00214742}
+.pin.done{background:var(--teal)}
+.pin:hover,.pin.active{background:var(--navy);outline:3px solid #ffc956}
+
+.initials{width:5.5em;border:1px solid #829ebc;padding:5px;border-radius:4px;margin-left:8px}
+.panel header{z-index:1}
+.panel label{font-size:13px;display:flex;align-items:center;gap:5px}
+.panel label input{accent-color:var(--navy)}
+.panel .reply{padding:7px 9px;border-left:3px solid #0055a4;background:#edf5fc;white-space:pre-wrap;overflow-wrap:anywhere}
+.hint{font-size:12px;color:var(--teal);align-self:center;padding:0 6px;font-weight:600}
+.tip{max-height:24vh;overflow:hidden}
+.context,.tip,.error{overflow-wrap:anywhere}
+.trap{position:absolute;left:-9999px}
+@media (max-width:540px){
+  .bar{right:6px;bottom:6px;flex-wrap:wrap;max-width:calc(100vw - 12px);justify-content:center}
+  .bar .hint{padding:0 2px}
+  .bar button{padding:5px 8px}
+  .hint{font-size:11px}
+  .panel{width:100%}
+  .tip{top:4px}
+}
+@media print{:host{display:none}}
+.frame{position:absolute;outline:2px solid var(--teal);background:#0074680d}
