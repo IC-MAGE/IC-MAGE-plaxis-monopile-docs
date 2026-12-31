@@ -3,6 +3,10 @@ baseurl: "/IC-MAGE-plaxis-monopile-docs"
 title: IC-MAGE monopile
 # Use only our layout and stylesheet in local and hosted builds.
 theme: null
+
+# The deployment URL is public. Readers opt in before the browser contacts it.
+comments: true
+comments_url: "https://script.google.com/macros/s/AKfycbyybsc_w8DLt8JggtyJr13MMQUPQ2YoAHdx6UOxVRIK3oDGRvvPQSGFvHy13oDktCQJ2Q/exec"
 markdown: kramdown
 kramdown:
   input: GFM

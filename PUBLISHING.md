@@ -18,9 +18,14 @@ For local checks with Python 3.12 and a Jekyll installation matching [GitHub Pag
 
 ```sh
 python -m pip install -r tools/requirements.txt
+python tools/check_tutorial.py --prepare-pages
 jekyll build --source docs --destination _site
 python tools/check_tutorial.py
 ```
+
+The preparation step reads the tutorial and library tags from `compatibility.yml`. It identifies each page by a hash of its Markdown. Run it again after editing a page. The generated `docs/_data/comments.json` contains no reader comments.
+
+The online comment panel uses the public web app address in `docs/_config.yml`. Set `comments: false` and rebuild to remove the panel. Keep Sheet access details and moderation records private. The download excludes the panel and its service address.
 
 Open the generated `dist/Dunkirk-DM2.zip` and inspect `Dunkirk DM2/guide/index.html`. The archive also contains the workbook, schema, clean notebooks, reference export, compatibility record and both licence files. Open the footer links in the extracted guide to check the local copies. MathJax loads from a CDN.
 

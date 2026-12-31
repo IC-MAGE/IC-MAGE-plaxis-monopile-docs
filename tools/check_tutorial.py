@@ -4,6 +4,7 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import posixpath
 import re
 from collections import Counter
@@ -22,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "tutorials/Dunkirk DM2"
 SITE = ROOT / "_site"
 ASSET = "Dunkirk-DM2.zip"
+WEB_ONLY = {"comments.js", "comments.css"}
 REPO = "IC-MAGE/IC-MAGE-plaxis-monopile-docs"
 PUBLIC = f"https://github.com/{REPO}"
 PREFIX = f"/{REPO.split('/')[-1]}/"
@@ -193,6 +195,7 @@ class Page(HTMLParser):
         self.links = set()
         self.styles = []
         self.scripts = []
+        self.feedback = []
         self.tutorial_links = []
         self.in_tutorial_nav = False
         self.feed(body)
@@ -204,6 +207,8 @@ class Page(HTMLParser):
             self.styles.append(attrs.get("href", ""))
         if tag == "script" and "src" in attrs and not attrs["src"].startswith("https://"):
             self.scripts.append(attrs["src"])
+        if tag == "script" and "data-service" in attrs:
+            self.feedback.append(attrs)
         if tag == "nav":
             self.in_tutorial_nav = attrs.get("class") == "tutorial-nav"
         if tag == "a" and self.in_tutorial_nav:
@@ -221,7 +226,18 @@ class Page(HTMLParser):
             self.in_tutorial_nav = False
 
 
-def check_site(directory, prefix):
+def comment_metadata(info):
+    """Identify each article independently of rebuilds and changes to other pages."""
+    docs = ROOT / "docs"
+    revisions = {
+        page.relative_to(docs).as_posix(): hashlib.sha256(read(page).encode("utf-8")).hexdigest()[:16]
+        for page in sorted(docs.rglob("*.md"))
+    }
+    return {"tutorial_tag": info["tutorial_tag"], "library_tag": info["library_tag"],
+            "revisions": revisions}
+
+
+def check_site(directory, prefix, feedback=None):
     """Check navigation, images and heading links under Pages or in an extracted guide."""
     pages = {file.relative_to(directory).as_posix(): Page(read(file)) for file in directory.rglob("*.html")}
     require({"index.html", "getting-started.html", "licences.html",
@@ -235,12 +251,27 @@ def check_site(directory, prefix):
         style, _, version = contents.styles[0].partition("?v=")
         require(style == root + "style.css" and version.isdigit(), f"Check stylesheet URL in {page}")
         versions.add(version)
+        expected = []
         if page in tutorials:
+            expected.append(f"{root}tutorial.js?v={version}")
             steps = [(prefix + path if prefix else posixpath.basename(path),
                       "page" if path == page else None) for path in tutorials]
             require(contents.tutorial_links == steps, f"Check tutorial links and current step in {page}")
-            require(contents.scripts == [f"{root}tutorial.js?v={version}"] and "sections" in contents.ids,
-                    f"Check the section menu and script version in {page}")
+            require("sections" in contents.ids, f"Missing section menu in {page}")
+        if feedback:
+            expected.append(f"{root}comments.js?v={version}")
+            require(len(contents.feedback) == 1, f"Expected one comments script in {page}")
+            attrs = contents.feedback[0]
+            require(attrs.get("data-root") == prefix and
+                    (attrs.get("data-page", "").lstrip("/") or "index.html") == page and
+                    attrs.get("data-service") == feedback["service"] and
+                    attrs.get("data-version") == feedback["tutorial_tag"] and
+                    attrs.get("data-library") == feedback["library_tag"] and
+                    attrs.get("data-revision") == feedback["revisions"][page.removesuffix(".html") + ".md"],
+                    f"Check comment settings in {page}")
+        else:
+            require(not contents.feedback, f"Unexpected comment service in {page}")
+        require(contents.scripts == expected, f"Check script URLs and versions in {page}")
         for name in LICENCES:
             target = (f"{PUBLIC}/blob/main/{name}" if prefix else
                       posixpath.relpath(name, posixpath.dirname("guide/" + page)))
@@ -316,6 +347,8 @@ def portable_html(page, contents):
         target = match[2][len(PREFIX):] or "index.html"
         return match[1] + posixpath.relpath(target, posixpath.dirname(page) or ".") + '"'
 
+    # The offline edition has no reader feedback service.
+    contents = re.sub(r'<script\b[^>]*\bdata-service="[^"]*"[^>]*></script>', "", contents)
     local = re.sub(r'((?:href|src)=")(' + re.escape(PREFIX) + r'[^"]*)"', replace, contents)
     for kind in ("blob", "tree"):
         local = local.replace(f"{PUBLIC}/{kind}/main/tutorials/Dunkirk%20DM2",
@@ -349,6 +382,8 @@ def build_archive(info, inputs):
             if not src.is_file():
                 continue
             rel = src.relative_to(SITE)
+            if rel.as_posix() in WEB_ONLY:
+                continue
             dest = folder / "guide" / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             if src.suffix == ".html":
@@ -365,6 +400,11 @@ def build_archive(info, inputs):
                     bundle.write(path, path.relative_to(folder.parent).as_posix())
     with ZipFile(archive) as bundle:
         require(bundle.testzip() is None, "Damaged archive")
+        for item in bundle.namelist():
+            require(Path(item).name not in WEB_ONLY, f"Online asset in ZIP: {item}")
+            if item.endswith(".html"):
+                require(not re.search(rb"data-service=|comments\.(js|css)|/api/comments|script\.google\.com/macros/",
+                                      bundle.read(item)), f"Comment service in ZIP: {item}")
         for name in LICENCES:
             require(bundle.read(f"{KIT.name}/{name}") == (ROOT / name).read_bytes(),
                     f"Archive differs from {name}")
@@ -375,12 +415,18 @@ def build_archive(info, inputs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tag", help="Require this exact release tag")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--tag", help="Require this exact release tag")
+    mode.add_argument("--prepare-pages", action="store_true", help="Write Jekyll metadata before rendering")
     args = parser.parse_args()
     info = yaml.safe_load(read(ROOT / "compatibility.yml"))
     tag = info["tutorial_tag"]
     require(re.fullmatch(r"tutorial-v\d+\.\d+\.\d+", tag), f"Invalid tutorial tag {tag}")
     require(args.tag is None or args.tag == tag, "Tag differs from compatibility.yml")
+    if args.prepare_pages:
+        data = ROOT / "docs/_data/comments.json"
+        data.write_text(json.dumps(comment_metadata(info), indent=2) + "\n", encoding="utf-8")
+        return
     setup = read(ROOT / "docs/getting-started.md")
     versions = re.findall(r'IC-MAGE-plaxis-monopile\.git@([^"\s]+)', setup)
     require(versions == [info["library_tag"]], "Installation command differs from compatibility.yml")
@@ -398,10 +444,19 @@ def main():
         if path.is_file() and path.suffix in {".md", ".css", ".png"}
     }
     expected_site.add(Path("tutorial.js"))
+    expected_site.update(map(Path, WEB_ONLY))
     actual_site = {p.relative_to(SITE) for p in SITE.rglob("*") if p.is_file()}
     require(expected_site == actual_site, f"Unexpected site files: {actual_site ^ expected_site}")
     check_licences()
-    pages = check_site(SITE, PREFIX)
+    config = yaml.safe_load(read(ROOT / "docs/_config.yml"))
+    feedback = None
+    if config.get("comments"):
+        service = config.get("comments_url", "")
+        require((service == "/api/comments" and not os.getenv("GITHUB_ACTIONS")) or
+                re.fullmatch(r"https://script\.google\.com/macros/s/[\w-]+/exec", service),
+                "Check the reader feedback service address")
+        feedback = {**comment_metadata(info), "service": service}
+    pages = check_site(SITE, PREFIX, feedback)
     inputs = check_kit(info, pages)
     for path in [ROOT / "README.md", ROOT / "PUBLISHING.md", KIT / "README.md"]:
         check_links(read(path), path, ROOT, pages)

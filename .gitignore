@@ -2,6 +2,7 @@
 /dist/
 /docs/_site/
 /docs/_data/release.json
+/docs/_data/comments.json
 .jekyll-cache/
 .jekyll-metadata
 .ipynb_checkpoints/
