@@ -98,14 +98,28 @@ def check_inputs(info):
         require(str(main["B14"].value) == info["json_format"], "Workbook format mismatch")
         require(main["C14"].hyperlink and main["C14"].hyperlink.target == SCHEMA,
                 f"{name} should link to the adjacent schema")
+        numerical = book["Numerical settings"]
+        require(main["B4"].value == "High-cyclic"
+                and numerical["B5"].value in (0.02, '=IF(Main!$B$4="High-cyclic",0.02,0.05)')
+                and numerical["B12"].value == 0.05,
+                "Match the calculated DM2 project (loading and monotonic returns 0.02, accumulation 0.05)")
         loads = book["Cyclic loads"]
         require([cell.value for cell in loads["F2:J2"][0]] == [
-            "PLAXIS frequency [Hz]", "Real frequency [Hz]", "Total cycles",
+            "PLAXIS frequency [Hz]", "Real frequency [Hz]", "Accumulation cycles",
             "High-cycle acc ID", "Hydromechanical coupling",
         ], "Check the Cyclic loads columns")
         for i, (_, _, cycles, _) in enumerate(PACKAGES, start=3):
             require(loads[f"G{i}"].value is None and loads[f"H{i}"].value == cycles
                     and loads[f"J{i}"].value is False, f"Check drained DM2 inputs in Cyclic loads row {i}")
+            settings = book["High-cycle acc settings"]
+            require(loads[f"I{i}"].value == settings[f"A{i}"].value == loads[f"A{i}"].value,
+                    f"Check the DM2 package and settings IDs in row {i}")
+            require(settings[f"C{i}"].value == "Direct"
+                    and sum(int(n) for n in settings[f"D{i}"].value.split(",")) == cycles,
+                    f"Check the Direct increments against Cyclic loads H{i}")
+        for i in range(3, 6):
+            require(book["HCA interface properties"][f"F{i}"].value == 0.32,
+                    f"Enter the DM2 HCA Poisson's ratio explicitly in F{i}")
         book.close()
 
 
@@ -134,14 +148,16 @@ def check_kit(info, pages):
 
 
 def check_results(info):
-    """Check the supplied calculation against the four DM2 packages and the released library."""
+    """Check the four DM2 packages and the library used to extract the supplied results."""
     export = KIT / "03 Results/DM2"
     checks = json.loads(read(export / "checks.json"))
-    require(checks["library"] == info["library_tag"].removeprefix("v")
-            and checks["project"] == "DM2.p3d"
+    reference = info.get("reference_library_tag", "")
+    require(re.fullmatch(r"v\d+\.\d+\.\d+", reference) and checks["library"] == reference[1:],
+            "DM2 checks.json differs from reference_library_tag in compatibility.yml")
+    require(checks["project"] == "DM2.p3d"
             and checks["source"] == "PLAXIS project and original build records"
             and set(checks["records_sha256"]) == {"DM2.complete.json", "DM2.phases.json"},
-            "Check the library version, DM2 project and original build records")
+            "Check the DM2 project and original build records")
     require(checks["status"] == "ok" and not checks["warnings"]
             and checks["phases_completed"] == checks["phases_expected"] == 80,
             "Check DM2 completion and warnings")
@@ -208,7 +224,8 @@ class Page(HTMLParser):
 def check_site(directory, prefix):
     """Check navigation, images and heading links under Pages or in an extracted guide."""
     pages = {file.relative_to(directory).as_posix(): Page(read(file)) for file in directory.rglob("*.html")}
-    require({"index.html", "getting-started.html", "licences.html"} <= pages.keys() and len(pages) >= 7,
+    require({"index.html", "getting-started.html", "licences.html",
+             "tutorials/errors-and-warnings.html"} <= pages.keys() and len(pages) >= 8,
             "Build the complete Jekyll site before packaging")
     tutorials = sorted(page for page in pages if page.startswith("tutorials/"))
     versions = set()

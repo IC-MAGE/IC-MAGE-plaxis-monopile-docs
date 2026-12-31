@@ -8,7 +8,9 @@ title: 3 · Extract the results
 
 **Using the supplied results.** Go straight to [Plot results](04-visualise-results.md) or inspect the [three reference files](#files).
 
-**Using your calculated project.** Run Notebook 02 on the calculation machine. The notebook extracts the saved plate curve points so you can plot the results elsewhere without transferring the full project.
+The DM2 extractor assumes loading in +X at one fixed elevation. Check the loading direction and the plate node pairs before using this notebook for another model.
+
+**Using your calculated project.** Run Notebook 02 on the machine used to calculate the PLAXIS analysis. The notebook extracts the saved plate curve points so you can plot the results elsewhere without transferring the full project.
 
 ## 1. Locate the saved project
 
@@ -147,7 +149,7 @@ The last two columns count across packages. `N_package` counts accumulated cycle
 | 3 | 56 | 8,099 | 8,100 | 16,497 | 16,500 |
 | 4 | 79 | 11,099 | 11,100 | 27,596 | 27,600 |
 
-The PLAXIS clock reaches 27,601 model days at the end of Phase 79. Each initial irregular cycle takes 1.25 model days. Use the cycle counts to plot the response.
+At the start of each package, the force rises from zero to the average over 0.25 model days. The four ramps add one model day. At the end of Phase 79 the clock reads 27,601 model days for 27,600 cycles. The model time has no physical meaning in this fully drained analysis. Plot the response against cycle count.
 
 For plotting on another machine, copy the complete `03 Results/DM2` folder. Keep `03 Results` beside Notebook 03.
 

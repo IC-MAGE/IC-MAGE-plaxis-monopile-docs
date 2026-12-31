@@ -17,7 +17,9 @@
     <a href="{{ '/' | relative_url }}">IC-MAGE monopile</a>
     <a href="{{ '/getting-started.html' | relative_url }}">Get started</a>
     {% for step in site.data.tutorials %}
+    {% if step.short %}
     <a href="{{ step.url | relative_url }}">{{ forloop.index }} · {{ step.short | escape }}</a>
+    {% endif %}
     {% endfor %}
     {% if site.data.release %}
     <a class="download" href="{{ site.data.release.url | escape }}">DM2 ZIP · {{ site.data.release.tag | escape }}</a>

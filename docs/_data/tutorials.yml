@@ -10,3 +10,5 @@
 - url: /tutorials/04-visualise-results.html
   short: Plot
   label: Plot results
+- url: /tutorials/errors-and-warnings.html
+  label: List of errors and warnings
