@@ -28,6 +28,8 @@ See [licences and attribution](https://ic-mage.github.io/IC-MAGE-plaxis-monopile
 
 ## Maintaining the tutorials
 
+[Regenerate the eleven figures](plots/README.md) or find the source screen for each tutorial screenshot.
+
 Review the [publishing instructions](PUBLISHING.md) for branch checks, Pages deployment and versioned downloads. The tutorial and library have separate release tags.
 
 ## Authors
