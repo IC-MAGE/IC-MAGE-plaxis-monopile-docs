@@ -10,6 +10,31 @@
     document.querySelector(".tutorial-nav").append(link);
   }
 
+  // A link into optional material must also work on first load and from the section menu.
+  const references = [...article.querySelectorAll("details.reference")];
+  function revealReference() {
+    const target = document.getElementById(location.hash.slice(1));
+    const group = target?.closest("details.reference");
+    if (group && !group.open) {
+      group.open = true;
+      target.scrollIntoView();
+    }
+  }
+
+  if (references.length) {
+    revealReference();
+    window.addEventListener("hashchange", revealReference);
+    let collapsed = [];
+    window.addEventListener("beforeprint", () => {
+      collapsed = references.filter(group => !group.open);
+      for (const group of collapsed) group.open = true;
+    });
+    window.addEventListener("afterprint", () => {
+      for (const group of collapsed) group.open = false;
+      collapsed = [];
+    });
+  }
+
   let chapter;
   const sections = Array.from(article.querySelectorAll("h2[id], h3[id]"), heading => {
     if (heading.matches("h2")) chapter = heading;
@@ -30,7 +55,7 @@
   function syncSections() {
     const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
     const active = atEnd ? sections.at(-1)
-      : sections.findLast(item => item.heading.getBoundingClientRect().top <= 54);
+      : sections.findLast(item => item.heading.getClientRects().length && item.heading.getBoundingClientRect().top <= 54);
     if (current === active) return;
     current = active;
     for (const {heading, link, chapter} of sections) {
@@ -59,6 +84,7 @@
     panel.hidden = false;
     document.querySelector('.skip[href="#sections"]').hidden = false;
     arrangeSections();
+    for (const group of references) group.addEventListener("toggle", syncSections);
     wide.addEventListener("change", arrangeSections);
     panel.addEventListener("click", event => {
       if (!wide.matches && event.target.closest("a")) details.open = false;

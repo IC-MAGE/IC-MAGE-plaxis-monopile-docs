@@ -97,3 +97,27 @@ body > nav a:focus-visible { outline:2px solid white; outline-offset:.25rem }
   .reading main { grid-column:2 }
   .section-nav { grid-column:3 }
 }
+
+/* Keep the Windows prompts legible at their original proportions. */
+main img[src$="/credential-helper.png"], main img[src$="/browser-sign-in.png"] { width: min(100%, 27rem) }
+main img[src$="/organisation-access.png"] { width: min(100%, 36rem) }
+main img[src$="/quick-start.png"], main img[src$="/empty-project.png"], main img[src$="/expert-menu.png"] { width: min(100%, 38rem) }
+
+/* Worksheet references and the two optional tables in the Excel tutorial. */
+.reading main .cell { color:#003ccb; font-weight:600; white-space:nowrap }
+.reading main details.reference {
+  border:1px solid #c5d8ef;
+  border-radius:.25rem;
+  margin:1em 0;
+  padding:0 1em;
+}
+.reading main details.reference > summary {
+  cursor:pointer;
+  padding:.8em 1em;
+  margin:0 -1em;
+  background:#f1f5fd;
+  color:#002147;
+  font-weight:650;
+}
+.reading main details.reference > summary:focus-visible { outline:2px solid #003ccb }
+.reading main details.reference[open] > summary { border-bottom:1px solid #c5d8ef }

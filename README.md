@@ -13,7 +13,7 @@ Walkthrough the Dunkirk DM2 example to set up a high-cycle accumulation analysis
 
 The tutorials and example files are public. All three notebooks require the Python library. Contact [Pishun Tantivangphaisal](https://profiles.imperial.ac.uk/pishun.tantivangphaisal20) to request a beta invitation. See [Windows setup](https://ic-mage.github.io/IC-MAGE-plaxis-monopile-docs/getting-started.html). Notebook 03 runs on the supplied results without PLAXIS.
 
-Use desktop Excel for the inputs. The example uses library v0.10.1, PLAXIS 3D 2025.1 and IC-MAGE-M02-HCA v2.0 with fully drained sand.
+Use desktop Excel for the inputs. The example uses library v0.10.2, PLAXIS 3D 2025.1 and IC-MAGE-M02-HCA v2.0 with fully drained sand. The supplied results were extracted with v0.10.1.
 
 ## Downloads
 

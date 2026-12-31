@@ -213,7 +213,7 @@
      "title": "Real Frequency Hz"
     },
     "total_cycles": {
-     "description": "Total number of cycles (Ntot); used only by 'simple' high-cycle steps. At least 1 (E45).",
+     "description": "Number of accumulation cycles in this package. Enter at least 1. Exclude the initial irregular cycle and all recording cycles. Simple generates increments from this total. Direct increments must sum to this total.",
      "title": "Total Cycles",
      "type": "number"
     },
@@ -1040,7 +1040,7 @@
      "type": "number"
     },
     "angle_deg": {
-     "description": "Load direction, from x [deg] (BC 'Angle (from x)').",
+     "description": "Load direction from X [deg]. Active loads in a half model must act along X (E52).",
      "title": "Angle Deg",
      "type": "number"
     },
@@ -1425,7 +1425,7 @@
      "type": "integer"
     },
     "unit": {
-     "description": "'m' for a displacement push-over (the pile is pushed by these displacements, in metres) or 'kN' for a load push-over (these loads, in kN, for the whole pile; a half model carries half). Use 'm' on a 'line_displacement' loading level and 'kN' on a 'line_load' one (W22). Values are applied exactly as given: there is no unit relative to a reference. The converter writes a workbook's '[*ref]' row as increment x Reference (N13). Values in '[%ref]' rows are retained without scaling (W14).",
+     "description": "'m' for a displacement push-over (the pile is pushed by these displacements, in metres) or 'kN' for a load push-over (these loads, in kN, for the whole pile; a half model carries half). Use 'm' on a 'line_displacement' loading level and 'kN' on a 'line_load' one (E53). Values are applied exactly as given: there is no unit relative to a reference. The converter writes a workbook's '[*ref]' row as increment x Reference (N13). Values in '[%ref]' rows are retained without scaling (W14).",
      "enum": [
       "kN",
       "m"
@@ -2887,7 +2887,7 @@
       }
      ],
      "default": null,
-     "description": "Pore pressure at the top [kPa] (PWP val1). Used for 'User-defined' and 'Hydrostatic'.",
+     "description": "Pore pressure at the top [kPa]. Required for 'User-defined' and 'Hydrostatic'. Enter 0 explicitly if zero.",
      "title": "Top Kpa"
     },
     "base_kPa": {
@@ -2900,7 +2900,7 @@
       }
      ],
      "default": null,
-     "description": "Pore pressure at the base [kPa] (PWP val2). Used for 'User-defined'.",
+     "description": "Pore pressure at the base [kPa]. Required for 'User-defined'. Enter 0 explicitly if zero.",
      "title": "Base Kpa"
     }
    },
